@@ -1,0 +1,20 @@
+{
+  "name": "@nexuscode/source-control-definitions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./registry": "./src/registry.ts"
+  },
+  "dependencies": {
+    "@nexuscode/source-control-azure-devops": "workspace:*",
+    "@nexuscode/source-control-bitbucket": "workspace:*",
+    "@nexuscode/source-control-bitbucket-data-center": "workspace:*",
+    "@nexuscode/source-control-core": "workspace:*",
+    "@nexuscode/source-control-cursor-origin": "workspace:*",
+    "@nexuscode/source-control-forgejo": "workspace:*",
+    "@nexuscode/source-control-gitcafe": "workspace:*",
+    "@nexuscode/source-control-github": "workspace:*",
+    "@nexuscode/source-control-gitlab": "workspace:*",
+    "@nexuscode/source-control-tanstack-source": "workspace:*"
+  }
+}

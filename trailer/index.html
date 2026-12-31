@@ -1,0 +1,246 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"brandName","type":"string","label":"Brand Name","default":"NexusCode"},
+    {"id":"tagline","type":"string","label":"End Card Claim","default":"The open-source agent workbench"},
+    {"id":"cta","type":"string","label":"Call to Action","default":"Open source · Windows & Web"},
+    {"id":"daylight","type":"color","label":"Daylight Ground","default":"#f5f5f7"},
+    {"id":"graphite","type":"color","label":"Graphite Ground","default":"#141415"},
+    {"id":"accent","type":"color","label":"Status Accent","default":"#4cc38a"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>NexusCode — Launch Trailer</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --daylight: #f5f5f7;
+        --graphite: #141415;
+        --accent: #4cc38a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0f0f10;
+        font-family: "Inter", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="24"
+      data-width="1920"
+      data-height="1080"
+      data-motion-blur="on"
+    >
+      <!-- Lane 0: Back-to-back scenes locked to 120 BPM bars (2.0s/bar) -->
+      <div
+        id="s1-hook"
+        class="clip scene-host"
+        data-composition-id="s1-hook"
+        data-composition-src="compositions/s1-hook.html"
+        data-start="0"
+        data-duration="4"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 1"
+      ></div>
+      <div
+        id="s2-workspace"
+        class="clip scene-host"
+        data-composition-id="s2-workspace"
+        data-composition-src="compositions/s2-workspace.html"
+        data-start="4"
+        data-duration="4.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 2"
+      ></div>
+      <div
+        id="s3-prompts-notes"
+        class="clip scene-host"
+        data-composition-id="s3-prompts-notes"
+        data-composition-src="compositions/s3-prompts-notes.html"
+        data-start="8.5"
+        data-duration="5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 3"
+      ></div>
+      <div
+        id="s4-token-saver"
+        class="clip scene-host"
+        data-composition-id="s4-token-saver"
+        data-composition-src="compositions/s4-token-saver.html"
+        data-start="13.5"
+        data-duration="4.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 4"
+      ></div>
+      <div
+        id="s5-settings-themes"
+        class="clip scene-host"
+        data-composition-id="s5-settings-themes"
+        data-composition-src="compositions/s5-settings-themes.html"
+        data-start="18"
+        data-duration="2"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 5"
+      ></div>
+      <div
+        id="s6-endcard"
+        class="clip scene-host"
+        data-composition-id="s6-endcard"
+        data-composition-src="compositions/s6-endcard.html"
+        data-start="20"
+        data-duration="4"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 6"
+      ></div>
+
+      <!-- Lane 1: Driving 120 BPM electronic launch bed (drops at Bar 1 = 2.0s) -->
+      <audio
+        id="audio-bgm"
+        class="clip"
+        src="assets/audio/bgm.wav"
+        data-start="0"
+        data-duration="24"
+        data-volume="0.82"
+        data-fade-out="1.2"
+        data-track-index="1"
+      ></audio>
+
+      <!-- Lane 2: Exact causal SFX aligned 1 frame (+0.033s) after visual action -->
+      <audio
+        id="sfx-whoosh-reveal"
+        class="clip"
+        src="assets/audio/whoosh1.mp3"
+        data-start="1.82"
+        data-media-start="0.22"
+        data-duration="0.58"
+        data-volume="0.72"
+        data-fade-out="0.1"
+        data-track-index="2"
+      ></audio>
+      <audio
+        id="sfx-whoosh-dock"
+        class="clip"
+        src="assets/audio/whoosh2.mp3"
+        data-start="8.12"
+        data-media-start="0.22"
+        data-duration="0.55"
+        data-volume="0.68"
+        data-fade-out="0.1"
+        data-track-index="2"
+      ></audio>
+      <audio
+        id="sfx-click-prompts"
+        class="clip"
+        src="assets/audio/click.mp3"
+        data-start="9.43"
+        data-media-start="0.01"
+        data-duration="0.24"
+        data-volume="0.92"
+        data-track-index="2"
+      ></audio>
+      <audio
+        id="sfx-click-template"
+        class="clip"
+        src="assets/audio/click.mp3"
+        data-start="10.83"
+        data-media-start="0.01"
+        data-duration="0.24"
+        data-volume="0.92"
+        data-track-index="2"
+      ></audio>
+      <audio
+        id="sfx-pop-send"
+        class="clip"
+        src="assets/audio/pop.mp3"
+        data-start="12.23"
+        data-media-start="0.01"
+        data-duration="0.45"
+        data-volume="0.95"
+        data-track-index="2"
+      ></audio>
+      <audio
+        id="sfx-click-compact"
+        class="clip"
+        src="assets/audio/click.mp3"
+        data-start="15.83"
+        data-media-start="0.01"
+        data-duration="0.24"
+        data-volume="0.92"
+        data-track-index="2"
+      ></audio>
+      <audio
+        id="sfx-pop-compacted"
+        class="clip"
+        src="assets/audio/pop.mp3"
+        data-start="16.25"
+        data-media-start="0.01"
+        data-duration="0.45"
+        data-volume="0.95"
+        data-track-index="2"
+      ></audio>
+      <audio
+        id="sfx-riser-endcard"
+        class="clip"
+        src="assets/audio/riser-impact.mp3"
+        data-start="17.99"
+        data-media-start="0.01"
+        data-duration="3.5"
+        data-volume="0.88"
+        data-fade-out="0.6"
+        data-track-index="2"
+      ></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "@nexuscode/source-control-forgejo",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./shared/definition": "./src/shared/definition.ts",
+    "./server/driver": "./src/server/driver.ts"
+  },
+  "dependencies": {
+    "@nexuscode/contracts": "workspace:*",
+    "@nexuscode/provider-core": "workspace:*",
+    "@nexuscode/shared": "workspace:*",
+    "@nexuscode/source-control-core": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@nexuscode/source-control-testing": "workspace:*",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

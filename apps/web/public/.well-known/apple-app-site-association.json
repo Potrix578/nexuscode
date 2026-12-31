@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "ARK85ZXQ4Z.com.nexuscode.app",
+          "ARK85ZXQ4Z.com.nexuscode.app.preview",
+          "ARK85ZXQ4Z.com.nexuscode.app.dev"
+        ],
+        "components": [{ "/": "/threads/*" }]
+      }
+    ]
+  }
+}

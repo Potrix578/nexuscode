@@ -1,0 +1,36 @@
+# NexusCode
+
+NexusCode is an open-source, Pure Graphite desktop and web workbench for coding agents. A local Node WebSocket server connects the Electron desktop app and web interface to provider CLIs and SDKs (Claude Code, Codex CLI, OpenCode, Antigravity, Grok Build, and Muse Code).
+
+## Core Principles
+
+1. **Open at the core:** Distributed under the [MIT License](LICENSE).
+2. **Performance without compromise:** Keep WebSocket payloads lean, avoid continuously repainting GPU-heavy CSS animations, and keep list rendering fast.
+3. **Pure Graphite visual identity:** Quiet graphite surfaces (`#0f0f10` / `#141415` / `#19191b` / `#232325`), crisp off-white primary ink (`#ededed`), semantic green (`#4cc38a`) strictly for live/active status, edge-to-edge Command Deck, and editorial notebook conversation timeline.
+4. **Local-first & remote-ready:** Works locally with zero cloud dependency while supporting LAN and remote WebSocket connections.
+
+## Workspace Layout
+
+- `apps/web` — React + Vite frontend workbench
+- `apps/desktop` — Electron desktop shell bundling the local server and web UI
+- `apps/server` — Node + Effect WebSocket/HTTP orchestration server and Workspace MCP
+- `apps/marketing` — Astro static launch & download website
+- `packages/contracts` — Shared wire schemas
+- `packages/shared` — Shared utilities (subpath exports, no barrel files)
+- `packages/client-runtime` — Non-rendering client state and RPC orchestration
+
+## Development & Verification
+
+- Install dependencies with `vp i` and start local development with `vp run dev`.
+- Keep user data directories read-only during automated testing; use isolated temporary state directories for verification.
+- Run focused checks with `vp test run <files>` and typecheck affected packages before committing.
+- Build the Windows x64 desktop installer with `vp run dist:desktop:win:x64` (outputs to `release/`).
+- Build the download site with `vp run --filter @nexuscode/marketing build`.
+- Never commit secrets, `.env`, `.task-cache.json`, or `release/` build artifacts.
+
+## Architecture Notes
+
+- Keep transport handlers thin in `apps/server`; put orchestration in Effect services (`Effect.fn("Service.operation")`).
+- Put shared non-rendering client logic in `packages/client-runtime`.
+- Enforce client RPC scopes on both client and server (`packages/contracts` + `apps/server/src/auth`).
+- See [SECURITY.md](SECURITY.md) for trust boundaries and [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.

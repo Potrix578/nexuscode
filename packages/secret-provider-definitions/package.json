@@ -1,0 +1,12 @@
+{
+  "name": "@nexuscode/secret-provider-definitions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./registry": "./src/registry.ts"
+  },
+  "dependencies": {
+    "@nexuscode/secret-provider-core": "workspace:*",
+    "@nexuscode/secret-provider-onepassword": "workspace:*"
+  }
+}

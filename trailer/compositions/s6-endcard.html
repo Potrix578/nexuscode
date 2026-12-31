@@ -1,0 +1,145 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #0f0f10;
+      font-family: "Inter", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .s6-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 192px;
+    }
+    .s6-lockup {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .s6-mark-wrap {
+      width: 120px;
+      height: 120px;
+      border-radius: 24px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .s6-mark {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .s6-wordmark-mask {
+      overflow: hidden;
+    }
+    .s6-wordmark {
+      font-size: 112px;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      color: #ededed;
+      display: block;
+    }
+    .s6-rule {
+      width: 120px;
+      height: 1px;
+      background: rgba(237, 237, 237, 0.22);
+      margin-top: 38px;
+      margin-bottom: 30px;
+    }
+    .s6-claim {
+      font-size: 40px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #a1a1a6;
+    }
+    .s6-cta {
+      margin-top: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 36px;
+      border-radius: 12px;
+      background: #ededed;
+      color: #0f0f10;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .s6-cta-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #16a34a;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s6-endcard" data-width="1920" data-height="1080" data-hold="true">
+    <div class="s6-stage">
+      <div class="s6-lockup">
+        <div id="s6-mark-wrap" class="s6-mark-wrap">
+          <img src="assets/brand/logo.svg" alt="NexusCode" class="s6-mark" />
+        </div>
+        <div class="s6-wordmark-mask">
+          <h1 id="s6-wordmark" class="s6-wordmark" data-var-text="brandName">NexusCode</h1>
+        </div>
+      </div>
+
+      <div id="s6-rule" class="s6-rule" data-layout-ignore></div>
+
+      <p id="s6-claim" class="s6-claim" data-var-text="tagline">The open-source agent workbench</p>
+
+      <div id="s6-cta" class="s6-cta">
+        <span class="s6-cta-dot"></span>
+        <span data-var-text="cta">Open source · Windows &amp; Web</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Performed architectural fold arrival on Bar 10 Impact (t = 0.0s -> 1.35s), then DEAD STILL hold through 4.0s
+    tl.fromTo(
+      "#s6-mark-wrap",
+      { clipPath: "inset(0% 100% 0% 0%)", scale: 1.16, opacity: 0.2 },
+      { clipPath: "inset(0% 0% 0% 0%)", scale: 1, opacity: 1, duration: 0.42, ease: "expo.out" },
+      0,
+    );
+    tl.fromTo(
+      "#s6-wordmark",
+      { x: -72, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.46, ease: "expo.out" },
+      0.24,
+    );
+    tl.fromTo(
+      "#s6-rule",
+      { scaleX: 0, opacity: 0 },
+      { scaleX: 1, opacity: 1, duration: 0.36, ease: "power3.out" },
+      0.56,
+    );
+    tl.fromTo(
+      "#s6-claim",
+      { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.32, ease: "power4.out" },
+      0.72,
+    );
+    tl.fromTo(
+      "#s6-cta",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.38, ease: "expo.out" },
+      1.05,
+    );
+
+    window.__timelines["s6-endcard"] = tl;
+  </script>
+</template>

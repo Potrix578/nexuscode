@@ -1,0 +1,315 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #141415;
+      font-family: "Inter", sans-serif;
+    }
+    .s5-wrap {
+      position: absolute;
+      inset: 0;
+      padding: 84px 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 52px;
+    }
+    .s5-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .s5-title {
+      font-size: 68px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      color: #ededed;
+    }
+    .s5-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #a1a1a6;
+    }
+
+    /* Isolated 1.6x NexusCode 2-Tier Horizontal Settings + Mini-Workbench Themes */
+    .s5-modal {
+      background: #141415;
+      border: 1px solid rgba(237, 237, 237, 0.14);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.8);
+    }
+    .s5-tier1 {
+      height: 88px;
+      background: #0f0f10;
+      border-bottom: 1px solid rgba(237, 237, 237, 0.1);
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+    .s5-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 28px;
+      font-weight: 600;
+      color: #ededed;
+    }
+    .s5-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+    }
+    .s5-cats {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      gap: 28px;
+      font-size: 28px;
+      color: #85858b;
+    }
+    .s5-cat-active {
+      position: relative;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      color: #ededed;
+      font-weight: 600;
+    }
+    .s5-cat-underline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: #ededed;
+    }
+    .s5-tier2 {
+      height: 84px;
+      background: #121214;
+      border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 28px;
+      color: #a1a1a6;
+    }
+    .s5-pill {
+      padding: 10px 22px;
+      border-radius: 8px;
+    }
+    .s5-pill-active {
+      background: #ededed;
+      color: #0f0f10;
+      font-weight: 600;
+    }
+    .s5-themes {
+      padding: 46px 36px 50px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 22px;
+    }
+    .s5-theme-card {
+      background: #19191b;
+      border: 1px solid rgba(237, 237, 237, 0.1);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .s5-theme-card-active {
+      border-color: rgba(237, 237, 237, 0.55);
+      background: #1e1e21;
+    }
+    .s5-mini-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      height: 148px;
+    }
+    .s5-mini {
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      display: flex;
+    }
+    .s5-mini-side {
+      width: 32%;
+      height: 100%;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .s5-mini-main {
+      flex: 1;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .s5-bar {
+      height: 5px;
+      border-radius: 4px;
+    }
+    .s5-dock {
+      height: 18px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 5px;
+    }
+    .s5-dot-sq {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+    .s5-theme-name {
+      font-size: 28px;
+      font-weight: 600;
+      color: #ededed;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s5-settings-themes" data-width="1920" data-height="1080">
+    <div id="s5-wrap" class="s5-wrap">
+      <div class="s5-head">
+        <h2 id="s5-title" class="s5-title">Built for speed. Yours to own.</h2>
+        <span class="s5-sub">Horizontal Settings · Custom Themes</span>
+      </div>
+
+      <div id="s5-modal" class="s5-modal">
+        <div class="s5-tier1">
+          <span class="s5-brand">
+            <img src="assets/brand/logo.svg" alt="NexusCode" />
+            <span>Settings</span>
+          </span>
+          <div class="s5-cats">
+            <span class="s5-cat-active">
+              Preferences
+              <span class="s5-cat-underline"></span>
+            </span>
+            <span>Agents</span>
+            <span>Code</span>
+            <span>Connections</span>
+            <span>More</span>
+          </div>
+        </div>
+        <div class="s5-tier2">
+          <span class="s5-pill">General</span>
+          <span class="s5-pill s5-pill-active">Appearance</span>
+          <span class="s5-pill">Chat</span>
+          <span class="s5-pill">Keybindings</span>
+          <span class="s5-pill">Voice</span>
+        </div>
+        <div class="s5-themes">
+          <!-- NexusCode -->
+          <div id="s5-tc-1" class="s5-theme-card s5-theme-card-active">
+            <div class="s5-mini-pair">
+              <div class="s5-mini" style="background: #fafafa; border-color: rgba(0,0,0,0.12)">
+                <div class="s5-mini-side" style="background: #f0f0f2"><div class="s5-bar" style="background: #18181b; width: 70%"></div><div class="s5-bar" style="background: #d4d4d8"></div></div>
+                <div class="s5-mini-main"><div class="s5-bar" style="background: #d4d4d8; width: 60%"></div><div class="s5-dock" style="background: #ffffff"><div class="s5-dot-sq" style="background: #18181b"></div></div></div>
+              </div>
+              <div class="s5-mini" style="background: #141415">
+                <div class="s5-mini-side" style="background: #0f0f10"><div class="s5-bar" style="background: #ededed; width: 70%"></div><div class="s5-bar" style="background: #303036"></div></div>
+                <div class="s5-mini-main"><div class="s5-bar" style="background: #303036; width: 60%"></div><div class="s5-dock" style="background: #19191b"><div class="s5-dot-sq" style="background: #ededed"></div></div></div>
+              </div>
+            </div>
+            <span class="s5-theme-name">NexusCode</span>
+          </div>
+          <!-- Crimson -->
+          <div id="s5-tc-2" class="s5-theme-card">
+            <div class="s5-mini-pair">
+              <div class="s5-mini" style="background: #fdf2f8; border-color: rgba(0,0,0,0.12)">
+                <div class="s5-mini-side" style="background: #fce7f3"><div class="s5-bar" style="background: #be185d; width: 70%"></div></div>
+                <div class="s5-mini-main"><div class="s5-bar" style="background: #fbcfe8; width: 60%"></div><div class="s5-dock" style="background: #ffffff"><div class="s5-dot-sq" style="background: #be185d"></div></div></div>
+              </div>
+              <div class="s5-mini" style="background: #1a0f16">
+                <div class="s5-mini-side" style="background: #12090f"><div class="s5-bar" style="background: #f472b6; width: 70%"></div></div>
+                <div class="s5-mini-main"><div class="s5-bar" style="background: #3f1d32; width: 60%"></div><div class="s5-dock" style="background: #24131e"><div class="s5-dot-sq" style="background: #f472b6"></div></div></div>
+              </div>
+            </div>
+            <span class="s5-theme-name">Crimson</span>
+          </div>
+          <!-- Grove -->
+          <div id="s5-tc-3" class="s5-theme-card">
+            <div class="s5-mini-pair">
+              <div class="s5-mini" style="background: #f3f7f4; border-color: rgba(0,0,0,0.12)">
+                <div class="s5-mini-side" style="background: #e6f0ea"><div class="s5-bar" style="background: #15803d; width: 70%"></div></div>
+                <div class="s5-mini-main"><div class="s5-bar" style="background: #bbf7d0; width: 60%"></div><div class="s5-dock" style="background: #ffffff"><div class="s5-dot-sq" style="background: #15803d"></div></div></div>
+              </div>
+              <div class="s5-mini" style="background: #101713">
+                <div class="s5-mini-side" style="background: #0b110e"><div class="s5-bar" style="background: #4ade80; width: 70%"></div></div>
+                <div class="s5-mini-main"><div class="s5-bar" style="background: #1f3327; width: 60%"></div><div class="s5-dock" style="background: #152019"><div class="s5-dot-sq" style="background: #4ade80"></div></div></div>
+              </div>
+            </div>
+            <span class="s5-theme-name">Grove</span>
+          </div>
+          <!-- Ocean -->
+          <div id="s5-tc-4" class="s5-theme-card">
+            <div class="s5-mini-pair">
+              <div class="s5-mini" style="background: #f0f6fa; border-color: rgba(0,0,0,0.12)">
+                <div class="s5-mini-side" style="background: #e0eef7"><div class="s5-bar" style="background: #0369a1; width: 70%"></div></div>
+                <div class="s5-mini-main"><div class="s5-bar" style="background: #bae6fd; width: 60%"></div><div class="s5-dock" style="background: #ffffff"><div class="s5-dot-sq" style="background: #0369a1"></div></div></div>
+              </div>
+              <div class="s5-mini" style="background: #0e161c">
+                <div class="s5-mini-side" style="background: #091015"><div class="s5-bar" style="background: #38bdf8; width: 70%"></div></div>
+                <div class="s5-mini-main"><div class="s5-bar" style="background: #1a2d3a; width: 60%"></div><div class="s5-dock" style="background: #131f28"><div class="s5-dot-sq" style="background: #38bdf8"></div></div></div>
+              </div>
+            </div>
+            <span class="s5-theme-name">Ocean</span>
+          </div>
+          <!-- Ember -->
+          <div id="s5-tc-5" class="s5-theme-card">
+            <div class="s5-mini-pair">
+              <div class="s5-mini" style="background: #faf4ef; border-color: rgba(0,0,0,0.12)">
+                <div class="s5-mini-side" style="background: #f5e6da"><div class="s5-bar" style="background: #c2410c; width: 70%"></div></div>
+                <div class="s5-mini-main"><div class="s5-bar" style="background: #fed7aa; width: 60%"></div><div class="s5-dock" style="background: #ffffff"><div class="s5-dot-sq" style="background: #c2410c"></div></div></div>
+              </div>
+              <div class="s5-mini" style="background: #1a130f">
+                <div class="s5-mini-side" style="background: #120d0a"><div class="s5-bar" style="background: #fb923c; width: 70%"></div></div>
+                <div class="s5-mini-main"><div class="s5-bar" style="background: #38251a; width: 60%"></div><div class="s5-dock" style="background: #231913"><div class="s5-dot-sq" style="background: #fb923c"></div></div></div>
+              </div>
+            </div>
+            <span class="s5-theme-name">Ember</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Whip-in from right matching Scene 4 horizontal exit (0.0 -> 0.34s)
+    tl.fromTo(
+      "#s5-wrap",
+      { x: 260, opacity: 0, filter: "blur(14px)" },
+      { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.34, ease: "expo.out" },
+      0,
+    );
+    tl.fromTo(
+      ["#s5-tc-1", "#s5-tc-2", "#s5-tc-3", "#s5-tc-4", "#s5-tc-5"],
+      { y: 24, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.30, stagger: 0.05, ease: "expo.out" },
+      0.16,
+    );
+
+    // Accelerate cleanly into the Bar 10 End Card impact (1.68 -> 1.98s)
+    tl.to(
+      "#s5-wrap",
+      { scale: 1.09, opacity: 0, filter: "blur(12px)", duration: 0.28, ease: "power3.in" },
+      1.68,
+    );
+
+    window.__timelines["s5-settings-themes"] = tl;
+  </script>
+</template>

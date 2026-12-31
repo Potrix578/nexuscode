@@ -1,0 +1,393 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { messagesFor } from "../../i18n";
+import { localeStaticPaths, localizedHref } from "../../i18n/locales";
+import { breadcrumbJsonLd, softwareJsonLd } from "../../lib/seo";
+import { RELEASES_URL } from "../../lib/releases";
+import {
+  CURRENT_VERSION,
+  DIRECT_WINDOWS_DOWNLOAD_URL,
+  GITHUB_REPOSITORY_URL,
+  WINDOWS_INSTALLER_NAME,
+  WINDOWS_INSTALLER_SIZE,
+} from "../../lib/site";
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const t = messagesFor(locale).download;
+const initialWinHref = DIRECT_WINDOWS_DOWNLOAD_URL || RELEASES_URL;
+const sourceCmds = `git clone ${GITHUB_REPOSITORY_URL}.git\ncd nexuscode\nvp i && vp run dev`;
+---
+
+<Layout
+  title={t.title}
+  description={t.description}
+  jsonLd={[
+    softwareJsonLd(messagesFor(locale).layout.defaultDescription),
+    breadcrumbJsonLd([
+      { name: "NexusCode", path: localizedHref(locale, "/") },
+      { name: t.breadcrumb, path: localizedHref(locale, "/download") },
+    ]),
+  ]}
+  locale={locale}
+  localizedPath="/download"
+>
+  <div class="download-page container hero-reveal">
+    <header class="dl-hero">
+      <div class="dl-brand-row">
+        <img src="/logo.svg" alt="" width="44" height="44" class="dl-logo" />
+        <div>
+          <h1>{t.heading}</h1>
+          <p class="dl-version-row">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>{t.latestLabel}:</span>
+            <a id="changelog-link" href={RELEASES_URL} target="_blank" rel="noopener noreferrer">
+              <code id="version-label">v{CURRENT_VERSION}</code>
+            </a>
+          </p>
+        </div>
+      </div>
+      <p class="dl-lede">{t.lede}</p>
+    </header>
+
+    <div class="dl-sections">
+      <section class="dl-card dl-card-primary">
+        <div class="dl-card-head">
+          <div class="platform-heading">
+            <svg width="18" height="18" viewBox="0 0 88 88" fill="currentColor" aria-hidden="true">
+              <path d="m0 12.402 35.687-4.86.016 34.423-35.67.203zm35.67 33.529.028 34.453L.028 75.48.026 45.7zm4.326-39.025L87.314 0v41.527l-47.318.376zm47.329 39.349-.011 41.34-47.318-6.678-.066-34.739z" />
+            </svg>
+            <h2>{t.windowsTitle}</h2>
+          </div>
+          <span class="arch-badge">{t.windowsArch}</span>
+        </div>
+
+        <div class="asset-row">
+          <div class="asset-info">
+            <code id="win-asset-name">{WINDOWS_INSTALLER_NAME}</code>
+            <span>{t.windowsFormat} — {WINDOWS_INSTALLER_SIZE}</span>
+          </div>
+          <a
+            id="win-download-btn"
+            class="btn btn-primary btn-lg"
+            data-direct-url={DIRECT_WINDOWS_DOWNLOAD_URL}
+            href={initialWinHref}
+          >
+            {t.windowsButton}
+          </a>
+        </div>
+
+        <div class="smartscreen-box">
+          <h3>{t.smartScreenTitle}</h3>
+          <p>{t.smartScreenBody}</p>
+        </div>
+      </section>
+
+      <section class="dl-card">
+        <div class="dl-card-head">
+          <div class="platform-heading">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 7l5 5-5 5M12 17h7" />
+            </svg>
+            <h2>{t.sourceTitle}</h2>
+          </div>
+          <span class="arch-badge">{t.sourceSubtitle}</span>
+        </div>
+
+        <p class="source-note">{t.sourceNote}</p>
+
+        <div class="code-box">
+          <pre><code id="dl-source-code">{sourceCmds}</code></pre>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            id="dl-copy-btn"
+            data-copy={t.copy}
+            data-copied={t.copied}
+          >
+            {t.copy}
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <p class="dl-footer-note">
+      {t.checksumNote}{" "}
+      <a id="releases-page-link" href={RELEASES_URL} target="_blank" rel="noopener noreferrer">
+        {t.releasesPage}
+      </a>
+      .
+    </p>
+  </div>
+</Layout>
+
+<script>
+  import { fetchLatestRelease } from "../../lib/releases";
+
+  const copyBtn = document.getElementById("dl-copy-btn") as HTMLButtonElement | null;
+  const sourceCode = document.getElementById("dl-source-code");
+  if (copyBtn && sourceCode) {
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(sourceCode.textContent ?? "");
+        copyBtn.textContent = copyBtn.dataset.copied!;
+        setTimeout(() => {
+          copyBtn.textContent = copyBtn.dataset.copy!;
+        }, 1600);
+      } catch {}
+    });
+  }
+
+  const downloadBtn = document.getElementById("win-download-btn") as HTMLAnchorElement | null;
+  const versionLabel = document.getElementById("version-label");
+  const changelogLink = document.getElementById("changelog-link") as HTMLAnchorElement | null;
+  const assetNameEl = document.getElementById("win-asset-name");
+  const directOverride = downloadBtn?.dataset.directUrl?.trim();
+
+  if (!directOverride && downloadBtn) {
+    fetchLatestRelease("stable")
+      .then((release) => {
+        if (release.tag_name && versionLabel) {
+          versionLabel.textContent = release.tag_name;
+        }
+        if (release.html_url && changelogLink) {
+          changelogLink.href = release.html_url;
+        }
+        const winAsset = release.assets?.find((a) => a.name.endsWith("x64.exe"));
+        if (winAsset?.browser_download_url) {
+          downloadBtn.href = winAsset.browser_download_url;
+          if (assetNameEl) assetNameEl.textContent = winAsset.name;
+        }
+      })
+      .catch(() => {});
+  }
+</script>
+
+<style>
+  .download-page {
+    max-width: 820px;
+    padding-top: clamp(48px, 7vw, 88px);
+    padding-bottom: clamp(64px, 8vw, 112px);
+  }
+
+  .dl-hero {
+    margin-bottom: 36px;
+  }
+
+  .dl-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .dl-logo {
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .dl-hero h1 {
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+
+  .dl-version-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .dl-version-row code {
+    font-family: var(--font-mono);
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: rgba(237, 237, 237, 0.3);
+    text-underline-offset: 3px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--signal);
+  }
+
+  .dl-lede {
+    color: var(--ink-muted);
+    font-size: 15.5px;
+    line-height: 1.62;
+    max-width: 58ch;
+  }
+
+  .dl-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .dl-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 26px;
+    border-radius: var(--radius);
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+  }
+
+  .dl-card-primary {
+    border-color: var(--hairline-strong);
+    background: var(--surface-elevated);
+  }
+
+  .dl-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .platform-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .platform-heading h2 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .arch-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-dim);
+  }
+
+  .asset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline);
+    background: var(--bg);
+  }
+
+  .asset-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .asset-info code {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .asset-info span {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .smartscreen-box {
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .smartscreen-box h3 {
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .smartscreen-box p {
+    font-size: 13px;
+    line-height: 1.58;
+    color: var(--ink-muted);
+  }
+
+  .source-note {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  .code-box {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline);
+    background: var(--bg);
+  }
+
+  .code-box pre {
+    min-width: 0;
+    flex: 1;
+    max-width: 100%;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .dl-footer-note {
+    margin-top: 28px;
+    font-size: 13.5px;
+    color: var(--ink-dim);
+  }
+
+  .dl-footer-note a {
+    color: var(--ink-muted);
+    text-decoration: underline;
+    text-decoration-color: rgba(237, 237, 237, 0.3);
+    text-underline-offset: 3px;
+  }
+
+  .dl-footer-note a:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 600px) {
+    .dl-card {
+      padding: 20px 16px;
+    }
+
+    .code-box {
+      flex-direction: column;
+    }
+  }
+</style>

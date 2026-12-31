@@ -1,0 +1,43 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Page not found | NexusCode" description="This page does not exist on nexuscode.dev." noindex>
+  <section class="not-found container">
+    <p class="eyebrow">404</p>
+    <h1 class="display">This page does not exist.</h1>
+    <p class="not-found-lede">
+      Download official NexusCode desktop builds from the Download page or GitHub Releases.
+    </p>
+    <div class="not-found-actions">
+      <a class="btn btn-primary btn-lg" href="/download">Download NexusCode</a>
+      <a class="btn btn-ghost btn-lg" href="/">Home</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .not-found {
+    padding-top: 16vh;
+    padding-bottom: 16vh;
+    max-width: 680px;
+  }
+
+  .not-found h1 {
+    margin: 12px 0 16px;
+    font-size: clamp(2.1rem, 5vw, 3.3rem);
+  }
+
+  .not-found-lede {
+    color: var(--ink-muted);
+    font-size: 15.5px;
+    line-height: 1.65;
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+</style>

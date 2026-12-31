@@ -1,0 +1,415 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #141415;
+      font-family: "Inter", sans-serif;
+    }
+    .s3-top {
+      position: absolute;
+      top: 68px;
+      left: 192px;
+      right: 192px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .s3-title {
+      font-size: 62px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      color: #ededed;
+    }
+    .s3-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #a1a1a6;
+    }
+
+    /* 1.8x Isolated NexusCode Command Deck + Status Bar (all text >= 28px at 1080p) */
+    .s3-deck-stage {
+      position: absolute;
+      left: 140px;
+      right: 140px;
+      bottom: 72px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Prompt Library Popover floats cleanly ABOVE the Command Deck (zero text overlap!) */
+    .s3-popover {
+      position: absolute;
+      right: 40px;
+      bottom: 368px;
+      width: 820px;
+      background: #19191b;
+      border: 1px solid rgba(237, 237, 237, 0.16);
+      border-radius: 16px;
+      box-shadow: 0 36px 90px -20px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      z-index: 20;
+      transform-origin: bottom right;
+    }
+    .s3-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 28px;
+      border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+    }
+    .s3-pop-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: #ededed;
+    }
+    .s3-pop-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      color: #a1a1a6;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(237, 237, 237, 0.1);
+      background: #141415;
+    }
+    .s3-pop-list {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .s3-pop-item {
+      padding: 16px 22px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+    .s3-pop-item-active {
+      background: #232325;
+      border-color: rgba(237, 237, 237, 0.18);
+    }
+    .s3-pop-item-name {
+      font-size: 28px;
+      font-weight: 600;
+      color: #ededed;
+    }
+    .s3-pop-item-desc {
+      font-size: 24px;
+      color: #a1a1a6;
+    }
+
+    /* Command Deck surface */
+    .s3-deck {
+      background: #0f0f10;
+      border: 1px solid rgba(237, 237, 237, 0.14);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 36px 90px -20px rgba(0, 0, 0, 0.72);
+    }
+    .s3-editor {
+      padding: 36px 40px 26px;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    .s3-placeholder {
+      font-size: 34px;
+      color: #717177;
+      letter-spacing: -0.015em;
+    }
+    .s3-injected {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      top: 36px;
+      font-size: 31px;
+      line-height: 1.4;
+      color: #ededed;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+    }
+    .s3-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px 28px;
+    }
+    .s3-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .s3-model {
+      font-size: 28px;
+      font-weight: 600;
+      color: #ededed;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .s3-model-muted {
+      font-weight: 400;
+      color: #a1a1a6;
+    }
+    .s3-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .s3-mic {
+      width: 56px;
+      height: 52px;
+      border-radius: 10px;
+      border: 1px solid rgba(237, 237, 237, 0.12);
+      background: #19191b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a1a1a6;
+    }
+    .s3-send {
+      width: 72px;
+      height: 52px;
+      border-radius: 10px;
+      background: #ededed;
+      color: #0f0f10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    /* Status Bar */
+    .s3-statusbar {
+      height: 74px;
+      border-top: 1px solid rgba(237, 237, 237, 0.1);
+      background: #111113;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #a1a1a6;
+    }
+    .s3-sb-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .s3-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #4cc38a;
+    }
+    .s3-sb-brand {
+      color: #ededed;
+      font-weight: 500;
+    }
+    .s3-sb-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .s3-sb-pill {
+      padding: 8px 16px;
+      border-radius: 8px;
+      color: #a1a1a6;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .s3-sb-pill-active {
+      background: #232325;
+      color: #ededed;
+    }
+
+    /* Oversized high-contrast cursor (52px) */
+    .s3-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 52px;
+      height: 52px;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    /* Iris wipe into Scene 4 daylight world */
+    .s3-iris {
+      position: absolute;
+      inset: 0;
+      background: #f5f5f7;
+      z-index: 50;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s3-prompts-notes" data-width="1920" data-height="1080">
+    <div id="s3-top" class="s3-top">
+      <h2 id="s3-title" class="s3-title">Reusable prompts. One click.</h2>
+      <span id="s3-sub" class="s3-sub">Prompt Library + Scratchpad</span>
+    </div>
+
+    <div id="s3-deck-stage" class="s3-deck-stage">
+      <!-- Prompt Library Popover -->
+      <div id="s3-popover" class="s3-popover">
+        <div class="s3-pop-head">
+          <span class="s3-pop-title">Prompt Library</span>
+          <span class="s3-pop-badge" data-layout-ignore>All · Project</span>
+        </div>
+        <div class="s3-pop-list">
+          <div class="s3-pop-item">
+            <span class="s3-pop-item-name">Rigorous Code Review</span>
+            <span class="s3-pop-item-desc" data-layout-ignore>Check edge cases and trust boundaries.</span>
+          </div>
+          <div id="s3-item-refactor" class="s3-pop-item">
+            <span class="s3-pop-item-name">Minimal Safe Refactor</span>
+            <span class="s3-pop-item-desc" data-layout-ignore>Smallest diff. Preserve behavior and tests.</span>
+          </div>
+          <div class="s3-pop-item">
+            <span class="s3-pop-item-name">Security &amp; Trust Audit</span>
+            <span class="s3-pop-item-desc" data-layout-ignore>Audit auth boundaries and path safety.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Command Deck -->
+      <div class="s3-deck">
+        <div class="s3-editor" style="position: relative">
+          <span id="s3-placeholder" class="s3-placeholder">Describe a task…</span>
+          <p id="s3-injected" class="s3-injected">
+            Refactor auth refresh. Verify tests.
+          </p>
+        </div>
+        <div class="s3-toolbar">
+          <div class="s3-toolbar-left">
+            <span class="s3-model">
+              <span>Claude Sonnet</span>
+              <span class="s3-model-muted">High</span>
+            </span>
+          </div>
+          <div class="s3-toolbar-right">
+            <div class="s3-mic" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" x2="12" y1="19" y2="22" />
+              </svg>
+            </div>
+            <div id="s3-send" class="s3-send" aria-hidden="true">↵</div>
+          </div>
+        </div>
+        <div class="s3-statusbar">
+          <div class="s3-sb-left">
+            <span class="s3-dot"></span>
+            <span class="s3-sb-brand">NexusCode</span>
+            <span>nexuscode</span>
+          </div>
+          <div class="s3-sb-right">
+            <span class="s3-sb-pill">⚡ Token Saver</span>
+            <span id="s3-btn-prompts" class="s3-sb-pill">Prompts</span>
+            <span class="s3-sb-pill">Notes</span>
+            <span class="s3-sb-pill">Ctrl+K</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crisp oversized desktop pointer -->
+    <svg id="s3-cursor" class="s3-cursor" viewBox="0 0 32 32" fill="none" data-layout-ignore>
+      <path d="M6 3L25 16.5L16.2 18.2L19.8 26.8L16.2 28.4L12.6 19.7L6 25V3Z" fill="#ededed" stroke="#0f0f10" stroke-width="2" stroke-linejoin="round" />
+    </svg>
+
+    <!-- Causal iris wipe from Send click into Daylight World -->
+    <div id="s3-iris" class="s3-iris" data-layout-ignore></div>
+  </div>
+
+  <script>
+    // Immediate initial hidden states outside timeline
+    gsap.set("#s3-popover", { opacity: 0, scale: 0.92, y: 18 });
+    gsap.set("#s3-injected", { opacity: 0 });
+    gsap.set("#s3-iris", { clipPath: "circle(0% at 88% 81%)" });
+
+    const tl = gsap.timeline({ paused: true });
+
+    // Command Deck lands smoothly from Scene 2 zoom handoff (0.0 -> 0.45s)
+    tl.fromTo(
+      "#s3-deck-stage",
+      { scale: 0.92, y: 40, opacity: 0 },
+      { scale: 1, y: 0, opacity: 1, duration: 0.45, ease: "expo.out" },
+      0,
+    );
+    tl.fromTo(
+      "#s3-top",
+      { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power4.out" },
+      0.15,
+    );
+
+    // Cursor enters from bottom-right and clicks "Prompts" at local t = 0.90s (global 9.40s)
+    tl.fromTo(
+      "#s3-cursor",
+      { x: 1820, y: 1050, opacity: 0 },
+      { x: 1360, y: 970, opacity: 1, duration: 0.62, ease: "power3.out" },
+      0.26,
+    );
+    // Click press on Prompts (0.90s)
+    tl.to("#s3-cursor", { scale: 0.84, duration: 0.08, ease: "power2.in" }, 0.88);
+    tl.to("#s3-cursor", { scale: 1, duration: 0.12, ease: "power2.out" }, 0.96);
+    tl.to("#s3-btn-prompts", { backgroundColor: "#232325", color: "#ededed", duration: 0.08 }, 0.90);
+
+    // Prompt Library Popover morphs open ABOVE Command Deck on click rebound (0.92s)
+    tl.fromTo(
+      "#s3-popover",
+      { opacity: 0, scale: 0.92, y: 18 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: "expo.out" },
+      0.92,
+    );
+
+    // Cursor glides up to "Minimal Safe Refactor" and clicks at local t = 2.30s (global 10.80s)
+    tl.to("#s3-cursor", { x: 1290, y: 445, duration: 0.72, ease: "power2.inOut" }, 1.42);
+    tl.to("#s3-item-refactor", {
+      backgroundColor: "#232325",
+      borderColor: "rgba(237, 237, 237, 0.24)",
+      duration: 0.12,
+    }, 2.02);
+    tl.to("#s3-cursor", { scale: 0.84, duration: 0.08, ease: "power2.in" }, 2.28);
+    tl.to("#s3-cursor", { scale: 1, duration: 0.12, ease: "power2.out" }, 2.36);
+
+    // Popover closes, prompt fills editor cleanly with zero overlap (2.38s)
+    tl.to("#s3-popover", { opacity: 0, scale: 0.95, y: 12, duration: 0.16, ease: "power2.in" }, 2.36);
+    tl.to("#s3-placeholder", { opacity: 0, duration: 0.08 }, 2.38);
+    tl.fromTo(
+      "#s3-injected",
+      { opacity: 0, filter: "blur(4px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.20, ease: "power3.out" },
+      2.42,
+    );
+
+    // Cursor moves to Return button [↵] and clicks at local t = 3.70s (global 12.20s)
+    tl.to("#s3-cursor", { x: 1706, y: 882, duration: 0.65, ease: "power2.inOut" }, 2.95);
+    tl.to("#s3-cursor", { scale: 0.84, duration: 0.08, ease: "power2.in" }, 3.68);
+    tl.to("#s3-send", { scale: 0.92, duration: 0.08, ease: "power2.in" }, 3.68);
+    tl.to("#s3-cursor", { scale: 1, duration: 0.12, ease: "power2.out" }, 3.76);
+    tl.to("#s3-send", { scale: 1, duration: 0.14, ease: "expo.out" }, 3.76);
+
+    // Tight iris wipe opens right at the end (4.68 -> 4.98s) so zero blank white frames linger at seam
+    tl.fromTo(
+      "#s3-iris",
+      { clipPath: "circle(0% at 88% 81%)" },
+      { clipPath: "circle(140% at 88% 81%)", duration: 0.30, ease: "power3.in" },
+      4.68,
+    );
+
+    window.__timelines["s3-prompts-notes"] = tl;
+  </script>
+</template>

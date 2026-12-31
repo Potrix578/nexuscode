@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.nexuscode.app</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>NexusCode</name>
+  <summary>Open-source desktop workbench for coding agents</summary>
+  <developer id="com.nexuscode">
+    <name>NexusCode Contributors</name>
+  </developer>
+  <description>
+    <p>
+      NexusCode is an open-source Pure Graphite desktop workbench for coding
+      agents. Work with your existing agent subscriptions, review code changes,
+      and run commands in your projects.
+    </p>
+  </description>
+  <launchable type="desktop-id">nexuscode.desktop</launchable>
+  <icon type="stock">nexuscode</icon>
+  <provides>
+    <binary>nexuscode</binary>
+  </provides>
+  <categories>
+    <category>Development</category>
+  </categories>
+  <url type="homepage">https://github.com/Potrix578/nexuscode</url>
+  <url type="bugtracker">https://github.com/Potrix578/nexuscode/issues</url>
+  <url type="vcs-browser">https://github.com/Potrix578/nexuscode</url>
+</component>

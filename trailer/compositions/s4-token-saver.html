@@ -1,0 +1,312 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #f5f5f7;
+      font-family: "Inter", sans-serif;
+    }
+    .s4-grid {
+      position: absolute;
+      inset: 0;
+      padding: 112px 160px;
+      display: grid;
+      grid-template-columns: 1fr 780px;
+      gap: 72px;
+      align-items: center;
+    }
+    .s4-left {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .s4-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 500;
+      color: #18181b;
+    }
+    .s4-dot-green {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #22a06b;
+    }
+    .s4-title {
+      font-size: 84px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      color: #0f0f10;
+    }
+    .s4-sub {
+      font-size: 32px;
+      line-height: 1.38;
+      color: #52525b;
+      letter-spacing: -0.015em;
+    }
+    .s4-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .s4-tool-chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      color: #18181b;
+      background: #ffffff;
+      border: 1px solid rgba(15, 15, 16, 0.14);
+      border-radius: 8px;
+      padding: 10px 16px;
+    }
+
+    /* 1.8x Isolated Dark Hardware Token Saver Inspector */
+    .s4-card {
+      background: #141415;
+      border: 1px solid rgba(15, 15, 16, 0.2);
+      border-radius: 18px;
+      box-shadow: 0 42px 96px -24px rgba(15, 15, 16, 0.35);
+      overflow: hidden;
+      color: #ededed;
+    }
+    .s4-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 34px;
+      border-bottom: 1px solid rgba(237, 237, 237, 0.1);
+      background: #0f0f10;
+    }
+    .s4-card-title {
+      font-size: 28px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .s4-mcp-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      color: #4cc38a;
+      background: rgba(76, 195, 138, 0.12);
+      border: 1px solid rgba(76, 195, 138, 0.35);
+      border-radius: 8px;
+      padding: 6px 16px;
+    }
+    .s4-card-body {
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .s4-metric-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .s4-metric-label {
+      font-size: 28px;
+      color: #a1a1a6;
+    }
+    .s4-metric-val-wrap {
+      position: relative;
+      height: 36px;
+      min-width: 310px;
+      text-align: right;
+    }
+    .s4-metric-val {
+      position: absolute;
+      right: 0;
+      top: 0;
+      font-size: 28px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .s4-metric-val-after {
+      color: #4cc38a;
+    }
+    .s4-meter-track {
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: #232325;
+      overflow: hidden;
+    }
+    .s4-meter-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: #d97706;
+      transform-origin: left center;
+    }
+    .s4-stats-box {
+      background: #0f0f10;
+      border: 1px solid rgba(237, 237, 237, 0.09);
+      border-radius: 12px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .s4-stats-label {
+      font-size: 28px;
+      color: #a1a1a6;
+    }
+    .s4-stats-num {
+      font-size: 28px;
+      font-weight: 600;
+      color: #ededed;
+    }
+    .s4-compact-btn {
+      height: 72px;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(237, 237, 237, 0.16);
+      background: #19191b;
+      color: #ededed;
+      font-size: 28px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .s4-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 52px;
+      height: 52px;
+      z-index: 40;
+      pointer-events: none;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s4-token-saver" data-width="1920" data-height="1080">
+    <div id="s4-grid" class="s4-grid">
+      <div class="s4-left">
+        <div id="s4-eyebrow" class="s4-eyebrow">
+          <span class="s4-dot-green"></span>
+          <span>NEXUSCODE TOKEN SAVER</span>
+        </div>
+        <h2 id="s4-title" class="s4-title">Cut token<br />waste.</h2>
+        <p id="s4-sub" class="s4-sub">
+          Batched line reads, symbol outlines, and live one-click compaction.
+        </p>
+        <div class="s4-tools" data-layout-ignore>
+          <span id="s4-t1" class="s4-tool-chip">workspace_search</span>
+          <span id="s4-t2" class="s4-tool-chip">workspace_outline</span>
+          <span id="s4-t3" class="s4-tool-chip">workspace_read_lines</span>
+          <span id="s4-t4" class="s4-tool-chip">workspace_diff</span>
+        </div>
+      </div>
+
+      <div id="s4-card" class="s4-card">
+        <div class="s4-card-head">
+          <span class="s4-card-title">
+            <span style="color: #4cc38a">⚡</span>
+            <span>Token Saver</span>
+          </span>
+          <span class="s4-mcp-pill" data-layout-ignore>MCP Active</span>
+        </div>
+        <div class="s4-card-body">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div class="s4-metric-row">
+              <span class="s4-metric-label">Context window</span>
+              <div class="s4-metric-val-wrap">
+                <span id="s4-val-before" class="s4-metric-val">148k / 200k (74%)</span>
+                <span id="s4-val-after" class="s4-metric-val s4-metric-val-after">34k / 200k (17%)</span>
+              </div>
+            </div>
+            <div class="s4-meter-track">
+              <div id="s4-meter-fill" class="s4-meter-fill"></div>
+            </div>
+          </div>
+
+          <div class="s4-stats-box">
+            <span class="s4-stats-label">Workspace MCP reads</span>
+            <span class="s4-stats-num">12 batched</span>
+          </div>
+
+          <div id="s4-compact-btn" class="s4-compact-btn">
+            <span id="s4-btn-label">Compact context now</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <svg id="s4-cursor" class="s4-cursor" viewBox="0 0 32 32" fill="none" data-layout-ignore>
+      <path d="M6 3L25 16.5L16.2 18.2L19.8 26.8L16.2 28.4L12.6 19.7L6 25V3Z" fill="#ededed" stroke="#0f0f10" stroke-width="2" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <script>
+    // Immediate initial states outside timeline
+    gsap.set("#s4-val-after", { opacity: 0 });
+    gsap.set("#s4-meter-fill", { scaleX: 0.74, backgroundColor: "#d97706" });
+
+    const tl = gsap.timeline({ paused: true });
+
+    // Immediate arrival right on seam (0.0s — zero blank white frames after S3 iris!)
+    tl.fromTo(
+      "#s4-grid",
+      { scale: 1.03, opacity: 0.85 },
+      { scale: 1, opacity: 1, duration: 0.28, ease: "expo.out" },
+      0,
+    );
+    tl.fromTo(
+      ["#s4-t1", "#s4-t2", "#s4-t3", "#s4-t4"],
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.26, stagger: 0.06, ease: "expo.out" },
+      0.16,
+    );
+    tl.fromTo(
+      "#s4-card",
+      { x: 42, opacity: 0.4 },
+      { x: 0, opacity: 1, duration: 0.36, ease: "expo.out" },
+      0,
+    );
+
+    // Cursor enters from bottom-right and clicks "Compact context now" at local t = 2.30s (global 15.80s)
+    tl.fromTo(
+      "#s4-cursor",
+      { x: 1840, y: 1020, opacity: 0 },
+      { x: 1380, y: 745, opacity: 1, duration: 0.75, ease: "power3.out" },
+      1.45,
+    );
+    tl.to("#s4-compact-btn", { backgroundColor: "#232325", borderColor: "rgba(237,237,237,0.35)", duration: 0.12 }, 2.12);
+    tl.to("#s4-cursor", { scale: 0.84, duration: 0.08, ease: "power2.in" }, 2.28);
+    tl.to("#s4-compact-btn", { scale: 0.97, duration: 0.08, ease: "power2.in" }, 2.28);
+    tl.to("#s4-cursor", { scale: 1, duration: 0.12, ease: "power2.out" }, 2.36);
+    tl.to("#s4-compact-btn", { scale: 1, backgroundColor: "#ededed", color: "#0f0f10", duration: 0.18, ease: "expo.out" }, 2.36);
+
+    // Meter compresses cleanly 74% -> 17% and turns semantic green (2.42 -> 2.95s)
+    tl.to("#s4-val-before", { opacity: 0, duration: 0.14 }, 2.45);
+    tl.to("#s4-val-after", { opacity: 1, duration: 0.22, ease: "power2.out" }, 2.52);
+    tl.to(
+      "#s4-meter-fill",
+      { scaleX: 0.17, backgroundColor: "#4cc38a", duration: 0.55, ease: "expo.out" },
+      2.42,
+    );
+    // Cursor exits cleanly out right edge
+    tl.to("#s4-cursor", { x: 1960, y: 820, opacity: 0, duration: 0.36, ease: "power2.in" }, 2.95);
+
+    // Horizontal whip exit to the left into Scene 5 (4.18 -> 4.48s)
+    tl.to(
+      "#s4-grid",
+      { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.30, ease: "power3.in" },
+      4.18,
+    );
+
+    window.__timelines["s4-token-saver"] = tl;
+  </script>
+</template>

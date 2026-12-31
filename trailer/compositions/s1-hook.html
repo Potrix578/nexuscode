@@ -1,0 +1,290 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+    }
+    .s1-daylight {
+      position: absolute;
+      inset: 0;
+      background: #f5f5f7;
+    }
+    .s1-panes {
+      position: absolute;
+      inset: 0;
+    }
+    .s1-pane {
+      position: absolute;
+      background: #ffffff;
+      border: 1px solid rgba(15, 15, 16, 0.12);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px -24px rgba(15, 15, 16, 0.18);
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .s1-pane-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(15, 15, 16, 0.08);
+      padding-bottom: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 16px;
+      color: #52525b;
+    }
+    .s1-pane-tag {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #f4f4f5;
+      color: #18181b;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .s1-pane-tag-warn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .s1-pane-line {
+      height: 12px;
+      border-radius: 6px;
+      background: #e4e4e7;
+    }
+    .s1-pane-line-dark {
+      background: #d4d4d8;
+    }
+    .s1-pane-1 { width: 540px; height: 260px; left: 110px; top: 130px; }
+    .s1-pane-2 { width: 580px; height: 270px; right: 110px; top: 160px; }
+    .s1-pane-3 { width: 520px; height: 250px; left: 150px; bottom: 130px; }
+    .s1-pane-4 { width: 560px; height: 260px; right: 130px; bottom: 140px; }
+
+    .s1-hook-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .s1-hook-plate {
+      background: rgba(245, 245, 247, 0.94);
+      padding: 36px 56px;
+      border-radius: 20px;
+      border: 1px solid rgba(15, 15, 16, 0.1);
+      box-shadow: 0 30px 70px -24px rgba(15, 15, 16, 0.2);
+    }
+    .s1-hook-title {
+      font-size: 92px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: #0f0f10;
+      display: flex;
+      gap: 22px;
+      justify-content: center;
+    }
+    .s1-hook-word {
+      display: inline-block;
+    }
+    .s1-hook-sub {
+      margin-top: 18px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #52525b;
+      letter-spacing: -0.01em;
+    }
+
+    /* Collapse razor line & colour flood into Pure Graphite */
+    .s1-flood {
+      position: absolute;
+      inset: 0;
+      background: #141415;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .s1-razor {
+      position: absolute;
+      left: 192px;
+      right: 192px;
+      top: 539px;
+      height: 2px;
+      background: #ededed;
+      z-index: 12;
+    }
+    .s1-reveal-box {
+      position: relative;
+      z-index: 14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 192px;
+    }
+    .s1-reveal-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .s1-reveal-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+    }
+    .s1-reveal-title {
+      font-size: 108px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      color: #ededed;
+    }
+    .s1-reveal-sub {
+      margin-top: 24px;
+      font-size: 38px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #a1a1a6;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s1-hook" data-width="1920" data-height="1080">
+    <!-- World A: Daylight Tension (Frame 0 is fully composed — never blank!) -->
+    <div class="s1-daylight">
+      <div class="s1-panes" data-layout-allow-overflow data-layout-ignore>
+        <div id="s1-pane-1" class="s1-pane s1-pane-1">
+          <div class="s1-pane-bar">
+            <span>terminal — zsh</span>
+            <span class="s1-pane-tag s1-pane-tag-warn">rate limit 98%</span>
+          </div>
+          <div class="s1-pane-line s1-pane-line-dark" style="width: 78%"></div>
+          <div class="s1-pane-line" style="width: 92%"></div>
+          <div class="s1-pane-line" style="width: 64%"></div>
+          <div class="s1-pane-line" style="width: 84%"></div>
+        </div>
+        <div id="s1-pane-2" class="s1-pane s1-pane-2">
+          <div class="s1-pane-bar">
+            <span>chat-session-4.md</span>
+            <span class="s1-pane-tag">context full</span>
+          </div>
+          <div class="s1-pane-line s1-pane-line-dark" style="width: 88%"></div>
+          <div class="s1-pane-line" style="width: 70%"></div>
+          <div class="s1-pane-line" style="width: 94%"></div>
+          <div class="s1-pane-line" style="width: 52%"></div>
+        </div>
+        <div id="s1-pane-3" class="s1-pane s1-pane-3">
+          <div class="s1-pane-bar">
+            <span>git diff — detached</span>
+            <span class="s1-pane-tag">3 conflicts</span>
+          </div>
+          <div class="s1-pane-line s1-pane-line-dark" style="width: 65%"></div>
+          <div class="s1-pane-line" style="width: 88%"></div>
+          <div class="s1-pane-line" style="width: 74%"></div>
+        </div>
+        <div id="s1-pane-4" class="s1-pane s1-pane-4">
+          <div class="s1-pane-bar">
+            <span>agent-cli — stdout</span>
+            <span class="s1-pane-tag">142k tokens</span>
+          </div>
+          <div class="s1-pane-line s1-pane-line-dark" style="width: 82%"></div>
+          <div class="s1-pane-line" style="width: 60%"></div>
+          <div class="s1-pane-line" style="width: 91%"></div>
+        </div>
+      </div>
+
+      <div class="s1-hook-wrap" data-layout-allow-overlap>
+        <div id="s1-hook-plate" class="s1-hook-plate">
+          <h1 class="s1-hook-title">
+            <span id="s1-w1" class="s1-hook-word">Five</span>
+            <span id="s1-w2" class="s1-hook-word">tabs.</span>
+            <span id="s1-w3" class="s1-hook-word">One</span>
+            <span id="s1-w4" class="s1-hook-word">bug.</span>
+          </h1>
+          <p id="s1-hook-sub" class="s1-hook-sub">Scattered agents. Burned tokens.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Razor seam -->
+    <div id="s1-razor" class="s1-razor" data-layout-ignore></div>
+
+    <!-- World B: Pure Graphite Reveal (Bar 1 = 2.0s) -->
+    <div id="s1-flood" class="s1-flood">
+      <div class="s1-reveal-box">
+        <div id="s1-reveal-eyebrow" class="s1-reveal-eyebrow">
+          <img src="assets/brand/logo.svg" alt="NexusCode" class="s1-reveal-mark" />
+        </div>
+        <h2 id="s1-reveal-title" class="s1-reveal-title">Meet NexusCode</h2>
+        <p id="s1-reveal-sub" class="s1-reveal-sub">One open agent workbench.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Immediate initial states outside timeline so frame 0 never leaks hidden layers
+    gsap.set("#s1-flood", { clipPath: "inset(50% 0% 50% 0%)", opacity: 1 });
+    gsap.set("#s1-razor", { scaleX: 0, opacity: 0 });
+    gsap.set("#s1-reveal-eyebrow", { opacity: 0, scale: 0.85 });
+    gsap.set("#s1-reveal-title", { opacity: 0, filter: "blur(8px)" });
+    gsap.set("#s1-reveal-sub", { opacity: 0, filter: "blur(6px)" });
+
+    const tl = gsap.timeline({ paused: true });
+
+    // Frame 0 starts fully visible & legible as thumbnail; crisp beat tension drift 0.0 -> 1.2s
+    tl.fromTo("#s1-pane-1", { x: 0, y: 0, opacity: 1 }, { x: 64, y: 38, duration: 1.2, ease: "power1.inOut" }, 0);
+    tl.fromTo("#s1-pane-2", { x: 0, y: 0, opacity: 1 }, { x: -68, y: 32, duration: 1.2, ease: "power1.inOut" }, 0);
+    tl.fromTo("#s1-pane-3", { x: 0, y: 0, opacity: 1 }, { x: 72, y: -34, duration: 1.2, ease: "power1.inOut" }, 0);
+    tl.fromTo("#s1-pane-4", { x: 0, y: 0, opacity: 1 }, { x: -64, y: -38, duration: 1.2, ease: "power1.inOut" }, 0);
+
+    // Collapse everything cleanly into the center razor line (1.28 -> 1.72s)
+    tl.to(["#s1-pane-1", "#s1-pane-2", "#s1-pane-3", "#s1-pane-4"], {
+      scaleY: 0.04,
+      opacity: 0,
+      duration: 0.36,
+      ease: "power3.in",
+    }, 1.28);
+    tl.to("#s1-hook-plate", {
+      scale: 0.92,
+      opacity: 0,
+      filter: "blur(10px)",
+      duration: 0.30,
+      ease: "power3.in",
+    }, 1.32);
+
+    // Razor line snaps across, then floods open vertically into Pure Graphite by Bar 1 (2.0s)
+    tl.fromTo("#s1-razor", { scaleX: 0, opacity: 1 }, { scaleX: 1, opacity: 1, duration: 0.24, ease: "expo.out" }, 1.50);
+    tl.to("#s1-razor", { opacity: 0, duration: 0.14, ease: "power2.out" }, 1.76);
+    tl.fromTo(
+      "#s1-flood",
+      { clipPath: "inset(50% 0% 50% 0%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 0.36, ease: "power3.inOut" },
+      1.66,
+    );
+
+    // Reveal lockup lands sharply right on Bar 1 (1.92 -> 2.15s) and holds DEAD STILL for 1.75s
+    tl.fromTo("#s1-reveal-eyebrow", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.28, ease: "expo.out" }, 1.88);
+    tl.fromTo("#s1-reveal-title", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.24, ease: "power4.out" }, 1.94);
+    tl.fromTo("#s1-reveal-sub", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.22, ease: "power4.out" }, 2.04);
+
+    // Clean exit push into Scene 2 (3.76 -> 3.98s)
+    tl.to(".s1-reveal-box", {
+      scale: 1.06,
+      opacity: 0,
+      filter: "blur(10px)",
+      duration: 0.22,
+      ease: "power3.in",
+    }, 3.76);
+
+    window.__timelines["s1-hook"] = tl;
+  </script>
+</template>

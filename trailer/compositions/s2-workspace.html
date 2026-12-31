@@ -1,0 +1,159 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #0b0b0c;
+      font-family: "Inter", sans-serif;
+    }
+    .s2-header {
+      position: absolute;
+      top: 52px;
+      left: 192px;
+      right: 192px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      z-index: 10;
+    }
+    .s2-title {
+      font-size: 52px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #ededed;
+    }
+    .s2-providers {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #a1a1a6;
+      letter-spacing: -0.01em;
+    }
+    .s2-stage {
+      position: absolute;
+      left: 110px;
+      right: 110px;
+      top: 152px;
+      bottom: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .s2-window {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(237, 237, 237, 0.14);
+      box-shadow: 0 40px 90px -20px rgba(0, 0, 0, 0.78);
+      background: #0f0f10;
+    }
+    .s2-screen {
+      position: absolute;
+      left: -18px;
+      top: -4px;
+      width: calc(100% + 24px);
+      height: calc(100% + 8px);
+      object-fit: cover;
+      object-position: top left;
+      display: block;
+    }
+    .s2-callout {
+      position: absolute;
+      left: 44px;
+      bottom: 132px;
+      background: rgba(15, 15, 16, 0.94);
+      border: 1px solid rgba(237, 237, 237, 0.16);
+      border-radius: 10px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .s2-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #4cc38a;
+      flex-shrink: 0;
+    }
+    .s2-callout-text {
+      font-size: 28px;
+      font-weight: 500;
+      color: #ededed;
+      letter-spacing: -0.015em;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s2-workspace" data-width="1920" data-height="1080">
+    <div id="s2-header" class="s2-header">
+      <h2 id="s2-title" class="s2-title">One interface. Every provider.</h2>
+      <span id="s2-providers" class="s2-providers">Codex · Claude Code · OpenCode</span>
+    </div>
+
+    <div class="s2-stage" data-layout-allow-overflow>
+      <div id="s2-window" class="s2-window">
+        <img
+          src="assets/screens/active-workspace.jpg"
+          alt="NexusCode active workspace"
+          class="s2-screen"
+        />
+        <div id="s2-callout" class="s2-callout">
+          <span class="s2-dot"></span>
+          <span class="s2-callout-text">Docked Command Deck · Live Status Bar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Window settles cleanly from slightly oversized entrance (0.0 -> 0.55s)
+    tl.fromTo(
+      "#s2-window",
+      { scale: 1.07, opacity: 0, filter: "blur(8px)", y: 24 },
+      { scale: 1, opacity: 1, filter: "blur(0px)", y: 0, duration: 0.52, ease: "expo.out" },
+      0,
+    );
+    tl.fromTo(
+      "#s2-title",
+      { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.24, ease: "power4.out" },
+      0.14,
+    );
+    tl.fromTo(
+      "#s2-providers",
+      { opacity: 0 },
+      { opacity: 1, duration: 0.24, ease: "power2.out" },
+      0.28,
+    );
+
+    // Subtle grounded camera push into the workspace & Command Deck (1.2 -> 3.6s)
+    tl.to(
+      "#s2-window",
+      { scale: 1.08, y: -38, duration: 2.2, ease: "power2.inOut" },
+      1.2,
+    );
+    tl.fromTo(
+      "#s2-callout",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" },
+      1.65,
+    );
+
+    // Zoom-through-dock causal handoff into Scene 3 (3.95 -> 4.46s)
+    tl.to("#s2-header", { opacity: 0, duration: 0.24, ease: "power2.in" }, 3.92);
+    tl.to(
+      "#s2-window",
+      { scale: 1.65, y: -360, opacity: 0.15, filter: "blur(10px)", duration: 0.48, ease: "power3.in" },
+      3.98,
+    );
+
+    window.__timelines["s2-workspace"] = tl;
+  </script>
+</template>
