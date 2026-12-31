@@ -4863,6 +4863,7 @@ export default function ChatView(props: ChatViewProps) {
                   <NexusTokenSaverStatus
                     contextWindow={contextWindowIsSelectedProviders ? activeContextWindow : null}
                     workspaceMcpCalls={workspaceMcpCallCount}
+                    workspaceMcpEnabled={serverConfig?.environment.capabilities.workspaceMcp}
                     compactDisabled={compactDisabled}
                     onCompactContext={onComposerCompactContextStable}
                   />

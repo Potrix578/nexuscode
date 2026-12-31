@@ -8,6 +8,7 @@ import { findVoiceDecoder } from "@nexuscode/shared/m4a";
 import * as HostProcess from "@nexuscode/shared/HostProcess";
 import { MAX_SOCKET_ACK_WINDOW } from "@nexuscode/shared/socketFrameParts";
 import * as Context from "effect/Context";
+import * as Config from "effect/Config";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -220,6 +221,10 @@ export const make = Effect.gen(function* () {
 
   const databaseMigration = databaseMigrationHead(serverConfig.dbPath);
   const windowsDrivePaths = yield* opensWindowsDrivePaths();
+  const workspaceMcp =
+    (yield* Config.String("NEXUSCODE_WORKSPACE_MCP").pipe(Config.withDefault("false")))
+      .trim()
+      .toLowerCase() === "true";
   const baseDescriptor: Omit<ExecutionEnvironmentDescriptor, "label" | "platform"> = {
     environmentId,
     serverVersion: packageJson.version,
@@ -227,6 +232,7 @@ export const make = Effect.gen(function* () {
     ...(databaseMigration === undefined ? {} : { databaseMigration }),
     capabilities: {
       repositoryIdentity: true,
+      workspaceMcp,
       connectionProbe: true,
       attachmentUploads: true,
       accessTokenRenewal: true,

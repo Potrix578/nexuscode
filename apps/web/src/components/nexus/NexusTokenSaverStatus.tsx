@@ -17,6 +17,7 @@ export function isWorkspaceMcpToolName(toolName: string | null | undefined): boo
 export const NexusTokenSaverStatus = memo(function NexusTokenSaverStatus(props: {
   readonly contextWindow: ContextWindowSnapshot | null;
   readonly workspaceMcpCalls: number;
+  readonly workspaceMcpEnabled?: boolean | undefined;
   readonly compactDisabled: boolean;
   readonly onCompactContext: () => void;
 }) {
@@ -26,7 +27,8 @@ export const NexusTokenSaverStatus = memo(function NexusTokenSaverStatus(props: 
   const max = props.contextWindow?.maxTokens ?? null;
   const cached = props.contextWindow?.cachedInputTokens ?? null;
   const pct =
-    props.contextWindow?.usedPercentage !== null && props.contextWindow?.usedPercentage !== undefined
+    props.contextWindow?.usedPercentage !== null &&
+    props.contextWindow?.usedPercentage !== undefined
       ? Math.max(0, Math.min(100, Math.round(props.contextWindow.usedPercentage)))
       : null;
 
@@ -43,7 +45,7 @@ export const NexusTokenSaverStatus = memo(function NexusTokenSaverStatus(props: 
         render={
           <button
             type="button"
-            aria-label="NexusCode Token Saver"
+            aria-label="Contexto e ferramentas"
             className={cn(
               "inline-flex h-5 cursor-pointer items-center gap-1.5 rounded px-1.5 font-mono text-[11px] tabular-nums transition-colors duration-150",
               open
@@ -64,29 +66,41 @@ export const NexusTokenSaverStatus = memo(function NexusTokenSaverStatus(props: 
                 aria-hidden
                 className="hidden h-1.5 w-8 overflow-hidden rounded-full bg-border sm:inline-flex"
               >
-                <span className={cn("h-full rounded-full", meterColor)} style={{ width: `${pct}%` }} />
+                <span
+                  className={cn("h-full rounded-full", meterColor)}
+                  style={{ width: `${pct}%` }}
+                />
               </span>
             ) : null}
           </>
         ) : (
           /* oxlint-disable-next-line t3code/no-untranslated-copy -- feature name */
-          <span>Token Saver</span>
+          <span>Contexto e ferramentas</span>
         )}
         {props.workspaceMcpCalls > 0 ? (
           <span className="text-muted-foreground/70">· {props.workspaceMcpCalls} MCP</span>
         ) : null}
       </PopoverTrigger>
-      <PopoverPopup side="top" align="end" sideOffset={8} className="w-80 max-w-[calc(100vw-2rem)] p-0">
+      <PopoverPopup
+        side="top"
+        align="end"
+        sideOffset={8}
+        className="w-80 max-w-[calc(100vw-2rem)] p-0"
+      >
         <div className="flex flex-col">
           <div className="flex items-center justify-between border-b border-border/75 px-3 py-2">
             <div className="flex items-center gap-1.5">
               <ZapIcon className="size-3.5 text-[#4cc38a]" />
               {/* oxlint-disable-next-line t3code/no-untranslated-copy -- feature heading */}
-              <span className="text-xs font-semibold text-foreground">NexusCode Token Saver</span>
+              <span className="text-xs font-semibold text-foreground">Contexto e ferramentas</span>
             </div>
             <span className="rounded border border-[#4cc38a]/30 bg-[#4cc38a]/10 px-1.5 py-px font-mono text-[10px] text-[#4cc38a]">
               {/* oxlint-disable-next-line t3code/no-untranslated-copy -- status pill */}
-              MCP Active
+              {props.workspaceMcpEnabled === true
+                ? "MCP disponível"
+                : props.workspaceMcpEnabled === false
+                  ? "MCP desativado"
+                  : "MCP desconhecido"}
             </span>
           </div>
 
