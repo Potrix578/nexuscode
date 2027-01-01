@@ -25,6 +25,7 @@ import { AddProjectToMachineDialogHost } from "../components/AddProjectToMachine
 import { ThreadHandoffDialogHost } from "../components/chat/ThreadHandoffDialog";
 import { ThreadGroupDialogHost } from "../components/ThreadGroupDialog";
 import { GlobalApprovalsInboxDialogHost } from "../components/nexus/GlobalApprovalsInboxDialog";
+import { HomeWidgetsDialogHost } from "../components/nexus/HomeWidgetsDialog";
 import { ThreadTagsDialogHost } from "../components/nexus/ThreadTagsDialog";
 import { ThreadPopoutHost } from "../components/ThreadPopoutHost";
 import { GuestShareDialogHost } from "../components/chat/GuestShareControls";
@@ -221,6 +222,7 @@ function RootRouteBranch() {
       <CustomSnoozeDialogHost />
       <ThreadGroupDialogHost />
       <GlobalApprovalsInboxDialogHost />
+      <HomeWidgetsDialogHost />
       <ThreadTagsDialogHost />
       <GuestShareDialogHost />
       <ThreadHandoffDialogHost />

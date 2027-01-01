@@ -18,7 +18,10 @@ import { T, useGT, useMessages } from "gt-react";
 import { use, useState } from "react";
 import { type ChatMessage } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
-import { GitForkIcon, LayoutGridIcon, ReplyIcon } from "lucide-react";
+import { GitForkIcon, ReplyIcon } from "lucide-react";
+import { useEnvironmentQuery } from "~/state/query";
+import { serverEnvironment } from "~/state/server";
+import { DeletedHomeWidgetNotice, HomeWidgetCard } from "../nexus/HomeWidgetCard";
 import {
   captureAssistantMessageOpening,
   type AssistantCitationSourceAnchor,
@@ -141,24 +144,42 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
   );
 }
 
-/** A phone Home Screen widget an agent saved; only the mobile app can place it. */
-export function HomeWidgetTimelineRow() {
-  return (
-    <div className="mx-1 flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-sm">
-      <LayoutGridIcon className="size-4 shrink-0 text-muted-foreground" />
-      <div className="min-w-0">
-        <p className="font-medium">
-          <T>Home Screen widget</T>
-        </p>
-        <p className="text-muted-foreground text-xs">
-          <T>
-            Home Screen widgets aren't supported on this platform. The next version of the NexusCode
-            phone app can add this widget.
-          </T>
-        </p>
-      </div>
-    </div>
+/** An agent-authored Home widget rendered live inline in the conversation timeline. */
+export function HomeWidgetTimelineRow({
+  row,
+}: {
+  readonly row: Extract<TimelineRow, { kind: "home-widget" }>;
+}) {
+  const ctx = use(TimelineRowCtx);
+  const messages = useMessages();
+  const widgetsQuery = useEnvironmentQuery(
+    serverEnvironment.homeWidgetsLive({
+      environmentId: ctx.activeThreadEnvironmentId,
+      input: {},
+    }),
+    messages,
   );
+  const widget = widgetsQuery.data?.widgets.find((candidate) => candidate.id === row.widgetId);
+  if (widget) {
+    return (
+      <div className="mx-1 max-w-md">
+        <HomeWidgetCard
+          environmentId={ctx.activeThreadEnvironmentId}
+          widget={widget}
+          currentThreadId={ctx.threadRef?.threadId ?? null}
+          compact
+        />
+      </div>
+    );
+  }
+  if (widgetsQuery.isPending) {
+    return (
+      <div className="mx-1 max-w-md rounded-2xl border border-border/70 bg-card px-4 py-3 text-xs text-muted-foreground">
+        <T>Loading widget…</T>
+      </div>
+    );
+  }
+  return <DeletedHomeWidgetNotice />;
 }
 
 /** Text an agent sent with `send_to_user`, shown as its own words. */

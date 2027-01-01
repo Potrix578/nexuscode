@@ -4,12 +4,14 @@ import { useComparisons } from "~/comparisonStore";
 import {
   BookmarkIcon,
   Columns3Icon,
+  LayoutGridIcon,
   NotebookPenIcon,
   ShieldAlertIcon,
   TagIcon,
 } from "lucide-react";
 import { useAgentsBoard } from "./agents/useAgentsBoard";
 import { openGlobalApprovalsInbox, splitNeedsYouThreads } from "./nexus/GlobalApprovalsInboxDialog";
+import { openHomeWidgetsDialog } from "./nexus/HomeWidgetsDialog";
 import {
   filterNexusPromptsForProject,
   formatScratchpadPromptInjection,
@@ -2108,6 +2110,17 @@ function OpenCommandPaletteDialog(props: {
     icon: <ShieldAlertIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       openGlobalApprovalsInbox();
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:home-widgets",
+    searchTerms: ["widgets", "home", "dashboard", "metrics", "checklist", "counter"],
+    title: gt`Open home widgets`,
+    icon: <LayoutGridIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      openHomeWidgetsDialog(currentProjectEnvironmentId ?? primaryEnvironmentId);
     },
   });
 

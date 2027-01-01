@@ -388,6 +388,7 @@ import {
 import { openCommandPalette } from "../commandPaletteBus";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
 import { DraftHeroResumeList } from "./chat/DraftHeroResumeList";
+import { DraftHeroHomeWidgets } from "./nexus/HomeWidgetsSection";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -4983,6 +4984,7 @@ export default function ChatView(props: ChatViewProps) {
               {isDraftHeroState && !embedded ? (
                 <div className="chat-composer-lane pointer-events-auto hidden w-full shrink-0 pt-8 pb-10 sm:block">
                   <div className="mx-auto w-full max-w-(--chat-content-max-width)">
+                    <DraftHeroHomeWidgets environmentId={environmentId} />
                     <DraftHeroResumeList />
                   </div>
                 </div>
