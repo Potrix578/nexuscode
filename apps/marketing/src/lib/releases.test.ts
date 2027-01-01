@@ -31,11 +31,11 @@ describe("withChannel", () => {
 describe("createLatestReleaseLoader", () => {
   it("ignores an older load's failure once a newer load for the same channel resolved", async () => {
     const release = {
-      tag_name: "v0.1.20",
-      html_url: "https://github.com/Potrix578/nexuscode/releases/tag/v0.1.20",
+      tag_name: "v0.1.21",
+      html_url: "https://github.com/Potrix578/nexuscode/releases/tag/v0.1.21",
       published_at: "2027-01-01T00:00:00Z",
       assets: [
-        { name: "NexusCode-0.1.20-x64.exe", browser_download_url: "https://example.com/x64.exe" },
+        { name: "NexusCode-0.1.21-x64.exe", browser_download_url: "https://example.com/x64.exe" },
       ],
     };
     const responses = [Promise.withResolvers<Response>(), Promise.withResolvers<Response>()];
