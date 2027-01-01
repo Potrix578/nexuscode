@@ -29,6 +29,7 @@ export {
 } from "@nexuscode/shared/composerTrigger";
 export type ComposerSlashCommand =
   | "model"
+  | "notes"
   | "secret"
   | "side"
   | "btw"

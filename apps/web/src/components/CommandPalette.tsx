@@ -1,7 +1,13 @@
 import { thrownErrorMessage } from "@nexuscode/client-runtime/errors";
 import { comparisonSearch, findThreadComparison } from "@nexuscode/client-runtime/comparisons";
 import { useComparisons } from "~/comparisonStore";
-import { Columns3Icon } from "lucide-react";
+import { BookmarkIcon, Columns3Icon, NotebookPenIcon } from "lucide-react";
+import {
+  filterNexusPromptsForProject,
+  formatScratchpadPromptInjection,
+  useNexusPrompts,
+  useNexusScratchpad,
+} from "./nexus/nexusStorage";
 import { isWindowsDesktop } from "~/lib/windowControlsOverlay";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type MessageResolver } from "../i18n/messages";
@@ -937,6 +943,12 @@ function OpenCommandPaletteDialog(props: {
   const currentProjectEnvironmentId =
     activeThread?.environmentId ?? activeDraftThread?.environmentId ?? null;
   const currentProjectId = activeThread?.projectId ?? activeDraftThread?.projectId ?? null;
+  const composerHandleRef = useComposerHandleContext();
+  const insertTextIntoActiveComposer = useStableCallback((text: string) => {
+    composerHandleRef?.current?.insertTextAtEnd(text, { ensureLeadingBoundary: true });
+  });
+  const nexusPrompts = useNexusPrompts();
+  const nexusScratchpad = useNexusScratchpad(currentProjectId);
   const scratchTargetEnvironmentId = scratchEnvironmentId(currentProjectEnvironmentId);
   const supportsTriage = (environmentId: EnvironmentId | null) =>
     environments.find((environment) => environment.environmentId === environmentId)?.serverConfig
@@ -2018,6 +2030,56 @@ function OpenCommandPaletteDialog(props: {
         });
       },
     });
+  }
+
+  if (activeThread !== null || activeDraftThread !== null) {
+    const projectPrompts = filterNexusPromptsForProject(nexusPrompts, currentProjectId);
+    if (projectPrompts.length > 0) {
+      actionItems.push({
+        kind: "submenu",
+        value: "submenu:prompt-library",
+        searchTerms: ["prompt", "library", "template", "snippet", "saved", "insert"],
+        title: gt`Insert prompt from library`,
+        description: gt`${{ count: projectPrompts.length }} saved`,
+        icon: <BookmarkIcon className={ITEM_ICON_CLASS} />,
+        addonIcon: <BookmarkIcon className={ADDON_ICON_CLASS} />,
+        groups: [
+          {
+            value: "prompt-library",
+            label: gt`Prompt Library`,
+            items: projectPrompts.map((template) => ({
+              kind: "action",
+              value: `action:prompt-library:${template.id}`,
+              searchTerms: [template.title, template.body, "prompt", "template"],
+              title: template.title,
+              description: template.body,
+              icon: <BookmarkIcon className={ITEM_ICON_CLASS} />,
+              run: async () => {
+                insertTextIntoActiveComposer(template.body);
+              },
+            })),
+          },
+        ],
+      });
+    }
+
+    const scratchpadText = nexusScratchpad.text.trim();
+    if (scratchpadText.length > 0) {
+      const scratchpadLines = nexusScratchpad.text.split("\n").length;
+      actionItems.push({
+        kind: "action",
+        value: "action:insert-scratchpad",
+        searchTerms: ["scratchpad", "notes", "context", "insert", "workspace"],
+        title: gt`Insert scratchpad notes`,
+        description: `${currentProject?.title ?? gt`Global`} · ${scratchpadLines}L`,
+        icon: <NotebookPenIcon className={ITEM_ICON_CLASS} />,
+        run: async () => {
+          insertTextIntoActiveComposer(
+            formatScratchpadPromptInjection(currentProject?.title ?? null, scratchpadText),
+          );
+        },
+      });
+    }
   }
 
   if (environments.some((environment) => environment.serverConfig !== null)) {

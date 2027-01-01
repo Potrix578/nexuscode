@@ -11,6 +11,24 @@ import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 
 const WORKSPACE_MCP_PREFIX = "t3_workspace_";
 
+function formatThreadCost(
+  cost: { readonly amount: number; readonly currency: string } | null | undefined,
+  locale: string | undefined,
+): string | null {
+  if (!cost || !Number.isFinite(cost.amount) || cost.amount <= 0) return null;
+  const fractionDigits = cost.amount < 0.01 ? 4 : 2;
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: cost.currency,
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    }).format(cost.amount);
+  } catch {
+    return `${cost.currency} ${cost.amount.toFixed(fractionDigits)}`;
+  }
+}
+
 export function isWorkspaceMcpToolName(toolName: string | null | undefined): boolean {
   if (!toolName) return false;
   return toolName.includes(WORKSPACE_MCP_PREFIX);
@@ -29,6 +47,7 @@ export const NexusTokenSaverStatus = memo(function NexusTokenSaverStatus(props: 
   const used = props.contextWindow?.usedTokens ?? null;
   const max = props.contextWindow?.maxTokens ?? null;
   const cached = props.contextWindow?.cachedInputTokens ?? null;
+  const formattedCost = formatThreadCost(props.contextWindow?.cost, locale);
   const pct =
     props.contextWindow?.usedPercentage !== null &&
     props.contextWindow?.usedPercentage !== undefined
@@ -91,6 +110,7 @@ export const NexusTokenSaverStatus = memo(function NexusTokenSaverStatus(props: 
         {props.workspaceMcpCalls > 0 ? (
           <span className="text-muted-foreground/70">· {props.workspaceMcpCalls} MCP</span>
         ) : null}
+        {formattedCost ? <span className="text-muted-foreground/70">· {formattedCost}</span> : null}
       </PopoverTrigger>
       <PopoverPopup side="top" align="end" sideOffset={8} className="w-80 max-w-[calc(100vw-2rem)]">
         <div className="flex flex-col gap-3">
@@ -133,6 +153,14 @@ export const NexusTokenSaverStatus = memo(function NexusTokenSaverStatus(props: 
                   <span className="tabular-nums text-foreground/85">
                     {formatContextWindowTokens(cached, locale)}
                   </span>
+                </div>
+              ) : null}
+              {formattedCost ? (
+                <div className="flex items-center justify-between font-mono text-3xs text-muted-foreground">
+                  <span>
+                    <T>Thread cost</T>
+                  </span>
+                  <span className="tabular-nums text-foreground/85">{formattedCost}</span>
                 </div>
               ) : null}
             </div>

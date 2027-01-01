@@ -1453,6 +1453,7 @@ function ComposerPromptEditorTiptapInner(
   const latestValueRef = useRef(value);
   // The editor config is built once, so its handlers reach the current callbacks through here.
   const lastKeydownRef = useRef({ code: "", shiftKey: false });
+  const lastEnterHandledAtRef = useRef(0);
   const readCallbacks = useStableCallback(() => ({
     onChange,
     onVisibleSelectionChange,
@@ -1822,6 +1823,7 @@ function ComposerPromptEditorTiptapInner(
               code: event.code,
               shiftKey: event.key === "Enter" && event.shiftKey,
             };
+            lastEnterHandledAtRef.current = 0;
             // ProseMirror claims every Escape, which hid it from app commands such as stopping a turn.
             if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
               // Some browsers drop isComposing mid-composition; keep that Escape from app commands.
@@ -2063,7 +2065,16 @@ function ComposerPromptEditorTiptapInner(
             // keydown's code (empty for a software keyboard) and Shift, so Shift+Enter stays a newline.
             // A thread pop-out's keys are `KeyboardEvent`s of its own window.
             const editorWindow = view.dom.ownerDocument.defaultView ?? window;
-            if (!(event instanceof editorWindow.KeyboardEvent)) {
+            const domEvent: Event = event;
+            if (!(domEvent instanceof editorWindow.KeyboardEvent)) {
+              // ProseMirror's DOMObserver can synthesize Enter after a real Enter already
+              // triggered a controlled replacement (e.g. picking a slash menu item). Ignore
+              // that replay so one Enter never both inserts an item and submits the prompt.
+              if (Date.now() - lastEnterHandledAtRef.current < 300) {
+                domEvent.preventDefault();
+                domEvent.stopPropagation();
+                return true;
+              }
               Object.assign(event, lastKeydownRef.current);
             }
             const instance = (view.dom as TiptapEditorHTMLElement).editor;
@@ -2071,6 +2082,7 @@ function ComposerPromptEditorTiptapInner(
             const isListItem = richText && (instance?.isActive("listItem") ?? false);
             const handled = handler?.("Enter", event, isTaskItem || isListItem) ?? false;
             if (handled) {
+              lastEnterHandledAtRef.current = Date.now();
               event.preventDefault();
               event.stopPropagation();
               return true;

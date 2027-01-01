@@ -318,6 +318,7 @@ import {
   getComposerReasoningStep,
 } from "./composerProviderState";
 import { SmartRouterControl } from "./SmartRouterControl";
+import { formatScratchpadPromptInjection, useNexusScratchpad } from "../nexus/nexusStorage";
 import {
   collectRoutingCandidates,
   makeSmartRoutingPlan,
@@ -1743,6 +1744,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     composerPreviewAnnotations.length === 0 &&
     composerReviewComments.length === 0;
   const linkedEnvironments = useLinkedEnvironments(environmentId);
+  const nexusScratchpad = useNexusScratchpad(activeProjectId);
   const {
     items: composerMenuItems,
     settledTrigger: settledComposerTrigger,
@@ -1753,6 +1755,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     environmentId,
     linkedEnvironments,
     gitCwd,
+    activeProjectId,
     activeThreadId,
     pullRequestProjectId,
     pullRequestRepository,
@@ -2902,6 +2905,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         }
         return;
       }
+      if (item.command === "notes") {
+        const noteText = nexusScratchpad.text.trim();
+        if (!noteText) return;
+        const replacement = formatScratchpadPromptInjection(props.projectName ?? null, noteText);
+        const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, replacement, {
+          expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+        });
+        if (applied) setComposerHighlightedItemId(null);
+        return;
+      }
       if (item.command === "wrapped") {
         const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
           expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
@@ -2960,6 +2973,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         if (applied) setComposerHighlightedItemId(null);
         return;
       }
+      return;
+    }
+    if (item.type === "prompt-template") {
+      const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, item.body, {
+        expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+      });
+      if (applied) setComposerHighlightedItemId(null);
       return;
     }
     if (item.type === "provider-slash-command") {

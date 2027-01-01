@@ -10,10 +10,10 @@ import { scoreProviderSkill } from "../../providerSkillSearch";
 
 type SlashSearchItem = Extract<
   ComposerCommandItem,
-  { type: "slash-command" | "provider-slash-command" | "skill" }
+  { type: "slash-command" | "provider-slash-command" | "skill" | "prompt-template" }
 >;
 
-/** Only skills, the model picker and /secret work inside a message. */
+/** Only skills, saved prompts, /notes, the model picker and /secret work inside a message. */
 export function slashCommandItemsForPromptPosition(
   items: ReadonlyArray<SlashSearchItem>,
   isAtPromptStart: boolean,
@@ -24,7 +24,9 @@ export function slashCommandItemsForPromptPosition(
   return items.filter(
     (item) =>
       item.type === "skill" ||
-      (item.type === "slash-command" && (item.command === "model" || item.command === "secret")),
+      item.type === "prompt-template" ||
+      (item.type === "slash-command" &&
+        (item.command === "model" || item.command === "secret" || item.command === "notes")),
   );
 }
 
@@ -39,6 +41,48 @@ function scoreSlashCommandItem(item: SlashSearchItem, query: string): number | n
       return skillScore;
     }
     return "skill".startsWith(query) ? Number.MAX_SAFE_INTEGER : null;
+  }
+
+  if (item.type === "prompt-template") {
+    const commandQuery = foldSearchText(query);
+    if (commandQuery === "prompt" || commandQuery === "prompts") {
+      return 10;
+    }
+    const stripped = commandQuery.startsWith("prompt:")
+      ? commandQuery.slice("prompt:".length)
+      : commandQuery;
+    if (!stripped) return 10;
+    const scores = [
+      scoreQueryMatch({
+        value: foldSearchText(item.slug),
+        query: stripped,
+        exactBase: 1,
+        prefixBase: 3,
+        boundaryBase: 5,
+        includesBase: 8,
+        fuzzyBase: 90,
+        boundaryMarkers: ["-", "_"],
+      }),
+      scoreQueryMatch({
+        value: foldSearchText(item.title),
+        query: stripped,
+        exactBase: 2,
+        prefixBase: 4,
+        boundaryBase: 6,
+        includesBase: 10,
+        fuzzyBase: 100,
+      }),
+      scoreQueryMatch({
+        value: foldSearchText(item.body),
+        query: stripped,
+        exactBase: 24,
+        prefixBase: 26,
+        boundaryBase: 28,
+        includesBase: 32,
+      }),
+    ].filter((score): score is number => score !== null);
+    if (scores.length > 0) return Math.min(...scores);
+    return "prompt".startsWith(commandQuery) ? 40 : null;
   }
 
   const name = item.type === "slash-command" ? item.command : item.command.name;
@@ -106,7 +150,9 @@ export function searchSlashCommandItems(
             ? `0\u0000${item.command}`
             : item.type === "provider-slash-command"
               ? `1\u0000${item.command.name}\u0000${item.provider}`
-              : `2\u0000${item.skill.name}\u0000${item.provider}`,
+              : item.type === "prompt-template"
+                ? `2\u0000${item.slug}\u0000${item.id}`
+                : `3\u0000${item.skill.name}\u0000${item.provider}`,
       },
       Number.POSITIVE_INFINITY,
     );

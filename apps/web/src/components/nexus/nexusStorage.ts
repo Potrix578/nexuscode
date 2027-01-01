@@ -16,6 +16,7 @@ export interface NexusScratchpadEntry {
 const PROMPT_LIBRARY_KEY = "nexuscode:prompt-library:v1";
 const SCRATCHPAD_KEY = "nexuscode:scratchpad:v1";
 
+// oxlint-disable t3code/no-untranslated-copy -- persisted user-editable prompt templates and injected LLM context text
 export const DEFAULT_NEXUS_PROMPTS: readonly NexusPromptTemplate[] = [
   {
     id: "builtin-review",
@@ -46,6 +47,7 @@ export const DEFAULT_NEXUS_PROMPTS: readonly NexusPromptTemplate[] = [
     builtIn: true,
   },
 ];
+// oxlint-enable t3code/no-untranslated-copy
 
 type Listener = () => void;
 const promptListeners = new Set<Listener>();
@@ -184,6 +186,33 @@ function readScratchpadsSnapshot(): Readonly<Record<string, NexusScratchpadEntry
 
 export function scratchpadKeyForProject(projectId: string | null): string {
   return projectId ? `project:${projectId}` : "global";
+}
+
+export function filterNexusPromptsForProject(
+  prompts: readonly NexusPromptTemplate[],
+  projectId: string | null,
+  scope: "all" | "project" = "all",
+): readonly NexusPromptTemplate[] {
+  const effectiveScope = projectId ? scope : "all";
+  return prompts.filter((item) => {
+    if (effectiveScope === "project" && item.projectId !== projectId) return false;
+    if (item.projectId !== null && item.projectId !== projectId) return false;
+    return true;
+  });
+}
+
+export function promptTemplateSlug(title: string): string {
+  const slug = title
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug || "prompt";
+}
+
+export function formatScratchpadPromptInjection(projectTitle: string | null, text: string): string {
+  // oxlint-disable-next-line t3code/no-untranslated-copy -- injected prompt context prefix
+  return `Context notes (${projectTitle ?? "Workspace"}):\n${text.trim()}`;
 }
 
 export function useNexusScratchpad(projectId: string | null): NexusScratchpadEntry {

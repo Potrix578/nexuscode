@@ -57,11 +57,18 @@ import {
   slashCommandItemsForPromptPosition,
 } from "./composerSlashCommandSearch";
 import { threadOpens } from "~/state/threadOpens";
+import {
+  filterNexusPromptsForProject,
+  promptTemplateSlug,
+  useNexusPrompts,
+  useNexusScratchpad,
+} from "../nexus/nexusStorage";
 
 const COMPOSER_PULL_REQUEST_LIST_LIMIT = 99;
 const COMPOSER_PULL_REQUEST_RESULT_LIMIT = 12;
 // React Compiler will not cache `items` around inline gt`` calls, which re-rendered every row per keypress.
 const MODEL_COMMAND_DESCRIPTION = msg("Switch response model for this thread");
+const NOTES_COMMAND_DESCRIPTION = msg("Insert workspace scratchpad notes into prompt");
 const SECRET_COMMAND_DESCRIPTION = msg("Add a key or password, kept out of chat");
 const SIDE_COMMAND_DESCRIPTION = msg("Ask a side question in a new side chat");
 const BTW_COMMAND_DESCRIPTION = msg("Same as /side");
@@ -77,6 +84,7 @@ export function useComposerMenuItems({
   environmentId,
   linkedEnvironments,
   gitCwd,
+  activeProjectId = null,
   activeThreadId,
   pullRequestProjectId,
   pullRequestRepository,
@@ -100,6 +108,7 @@ export function useComposerMenuItems({
   readonly environmentId: EnvironmentId;
   readonly linkedEnvironments: ReadonlyMap<EnvironmentId, string>;
   readonly gitCwd: string | null;
+  readonly activeProjectId?: ProjectId | null;
   readonly activeThreadId: ThreadId | null;
   readonly pullRequestProjectId: ProjectId | null;
   readonly pullRequestRepository: string | null;
@@ -124,6 +133,9 @@ export function useComposerMenuItems({
 }) {
   const gt = useGT();
   const messages = useMessages();
+  const nexusPrompts = useNexusPrompts();
+  const nexusScratchpad = useNexusScratchpad(activeProjectId);
+  const scratchpadHasNotes = nexusScratchpad.text.trim().length > 0;
   // Thread mentions rank by recency as of when the composer mounted.
   const [now] = useState(() => Date.now());
   const composerTriggerKind = composerTrigger?.kind ?? null;
@@ -290,6 +302,17 @@ export function useComposerMenuItems({
           label: "/model",
           description: messages(MODEL_COMMAND_DESCRIPTION),
         },
+        ...(scratchpadHasNotes
+          ? ([
+              {
+                id: "slash:notes",
+                type: "slash-command",
+                command: "notes",
+                label: "/notes",
+                description: messages(NOTES_COMMAND_DESCRIPTION),
+              },
+            ] as const)
+          : []),
         {
           id: "slash:wrapped",
           type: "slash-command",
@@ -385,8 +408,27 @@ export function useComposerMenuItems({
           item.command.name !== "fork" &&
           (item.command.name !== "clear" || !freshSessionAvailable),
       );
+      const promptTemplateItems = filterNexusPromptsForProject(nexusPrompts, activeProjectId).map(
+        (prompt) => {
+          const slug = promptTemplateSlug(prompt.title);
+          return {
+            id: `prompt-template:${prompt.id}`,
+            type: "prompt-template" as const,
+            slug,
+            title: prompt.title,
+            body: prompt.body,
+            label: `/prompt:${slug}`,
+            description: prompt.title,
+          };
+        },
+      );
       const slashCommandItems = slashCommandItemsForPromptPosition(
-        [...builtInSlashCommandItems, ...visibleProviderSlashCommandItems, ...skillItems],
+        [
+          ...builtInSlashCommandItems,
+          ...visibleProviderSlashCommandItems,
+          ...promptTemplateItems,
+          ...skillItems,
+        ],
         slashCommandAtPromptStart,
       );
       return dedupeSlashMenuItems(searchSlashCommandItems(slashCommandItems, query));

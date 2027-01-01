@@ -4153,14 +4153,17 @@ export default function ChatView(props: ChatViewProps) {
       onInsertNotes={insertTextIntoComposerStable}
     />
   );
+  const commandPaletteShortcutLabel =
+    shortcutLabelForCommand(keybindings, "commandPalette.toggle") ??
+    (isMacPlatform(navigator.platform) ? "⌘K" : "Ctrl+K");
   const paletteTool = (
     <button
       type="button"
       aria-label={gt`Open command palette`}
       onClick={() => openCommandPalette({})}
-      className="cursor-pointer rounded px-1.5 py-0.5 text-muted-foreground/80 transition-colors hover:bg-card/80 hover:text-foreground"
+      className="cursor-pointer rounded px-1.5 py-0.5 font-mono text-2xs text-muted-foreground/80 transition-colors hover:bg-card/80 hover:text-foreground"
     >
-      Ctrl+K
+      {commandPaletteShortcutLabel}
     </button>
   );
   const composerTools = embedded ? null : (
@@ -4180,8 +4183,8 @@ export default function ChatView(props: ChatViewProps) {
       >
         <EllipsisIcon className="size-4" />
       </PopoverTrigger>
-      <PopoverPopup side="top" align="end">
-        <div className="flex flex-wrap items-center gap-1">
+      <PopoverPopup side="top" align="end" padding="compact">
+        <div className="flex items-center gap-1 whitespace-nowrap">
           {contextTool}
           {promptTool}
           {notesTool}

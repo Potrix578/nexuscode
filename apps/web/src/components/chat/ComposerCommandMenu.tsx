@@ -12,8 +12,10 @@ import type { ProviderDriverKind, ProviderInstanceId } from "@nexuscode/contract
 import type { ServerProviderSkill, ServerProviderSlashCommand } from "@nexuscode/contracts/server";
 import {
   BlocksIcon,
+  BookmarkIcon,
   FolderIcon,
   MessagesSquareIcon,
+  NotebookPenIcon,
   PackageIcon,
   SettingsIcon,
   UserRoundIcon,
@@ -57,6 +59,15 @@ export type ComposerCommandItem =
       id: string;
       type: "slash-command";
       command: ComposerSlashCommand;
+      label: string;
+      description: string;
+    }
+  | {
+      id: string;
+      type: "prompt-template";
+      slug: string;
+      title: string;
+      body: string;
       label: string;
       description: string;
     }
@@ -415,6 +426,12 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
           theme={props.resolvedTheme}
         />
       ) : null}
+      {props.item.type === "prompt-template" ? (
+        <BookmarkIcon aria-hidden="true" className="size-4 shrink-0 text-secondary-label" />
+      ) : null}
+      {props.item.type === "slash-command" && props.item.command === "notes" ? (
+        <NotebookPenIcon aria-hidden="true" className="size-4 shrink-0 text-secondary-label" />
+      ) : null}
       {props.item.type === "thread" ? (
         <MessagesSquareIcon aria-hidden="true" className="size-4 shrink-0 text-secondary-label" />
       ) : null}
@@ -448,6 +465,11 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
             <>
               <span className="text-secondary-label">/skill:</span>
               {formatProviderSkillDisplayName(isSlashSkill)}
+            </>
+          ) : props.item.type === "prompt-template" ? (
+            <>
+              <span className="text-secondary-label">/prompt:</span>
+              {props.item.slug}
             </>
           ) : (
             props.item.label
