@@ -921,6 +921,7 @@ type SidebarThreadRowProps = {
   pinningSupported: boolean;
   multiplePullRequestsSupported: boolean;
   isPinned: boolean;
+  tags?: readonly string[] | undefined;
   sortable?: SortableThreadRowBag | undefined;
   dropVerb: SidebarDropVerb | null;
   dragOverPinned: boolean;
@@ -2076,6 +2077,16 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               titleLineItems
             ) : null}
             {pinIndicator}
+            {!multiline && props.tags && props.tags.length > 0 ? (
+              <span
+                data-sidebar-thread-tag
+                aria-label={props.tags.map((tag) => `#${tag}`).join(", ")}
+                className="inline-flex shrink-0 items-center rounded border border-foreground/[0.08] bg-foreground/[0.04] px-1 py-0.5 font-mono text-3xs leading-none text-sidebar-muted-foreground"
+              >
+                #{props.tags[0]}
+                {props.tags.length > 1 ? ` +${props.tags.length - 1}` : ""}
+              </span>
+            ) : null}
             {hostPressureIcon}
             {multiline || !shows("terminals") ? null : terminalStatusIcon}
             {multiline || !shows("issues") ? null : issueBadge}

@@ -271,6 +271,9 @@ import {
   ungrouped,
   useSetThreadGroups,
 } from "./ThreadGroupDialog";
+import { openGlobalApprovalsInbox } from "./nexus/GlobalApprovalsInboxDialog";
+import { collectThreadTagCounts, useNexusThreadTags } from "./nexus/nexusStorage";
+import { openThreadTagsDialog } from "./nexus/ThreadTagsDialog";
 import {
   outlineGroupId,
   outlineSection,
@@ -1175,6 +1178,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const [searchFocused, setSearchFocused] = useState(false);
   const [threadSearchQuery, setThreadSearchQuery] = useState("");
   const [sidebarViewMode, setSidebarViewMode] = useState<SidebarViewMode>("all");
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const threadTagsByKey = useNexusThreadTags();
   const localLastVisitedAtById = useUiStateStore((store) => store.threadLastVisitedAtById);
   const recentSearches = useSearchQueryHistoryStore((state) => state.queries);
   const [searchHighlight] = useState(createSearchHighlight);
@@ -1286,6 +1291,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           promotingDraftThreadKeys.includes(threadShellKey(thread))
             ? asLaunchingThread(thread)
             : thread,
+        );
+  const sidebarTagCounts = collectThreadTagCounts(
+    listedThreads.filter((thread) => thread.archivedAt === null).map(threadShellKey),
+    threadTagsByKey,
+  );
+  const filteredListedThreads =
+    selectedTag === null
+      ? listedThreads
+      : listedThreads.filter((thread) =>
+          threadTagsByKey[threadShellKey(thread)]?.includes(selectedTag),
         );
   const routeRowThreadKey =
     routeThreadRef === null
@@ -1557,7 +1572,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     optimisticDrop,
     renamingRow:
       renamingThreadKey === null ? null : { key: renamingThreadKey, section: renamingSection },
-    threads: listedThreads,
+    threads: filteredListedThreads,
     delegatedUnderParent,
     routeRowThreadKey,
     departingThreadKey,
@@ -3526,6 +3541,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   readCanMoveThreads(threadRef.environmentId),
                 canTurnIntoProject: canTurnThreadIntoProject(threadRef),
                 canRename: !fromSearch,
+                canEditTags: true,
                 // With Labs off, an open window still offers its way back.
                 canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
                 isPoppedOut: wasPoppedOut,
@@ -3619,6 +3635,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           }
           case "rename":
             startThreadRename(threadRef, thread.title);
+            return;
+          case "edit-tags":
+            openThreadTagsDialog({ threadKey, threadTitle: thread.title });
             return;
           case "share-guest":
             openGuestShareDialog(threadRef);
@@ -3857,7 +3876,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     shortcutLabelForCommand(keybindings, "chat.new") ??
     (canReuseCurrentProject ? shortcutLabelForCommand(keybindings, "chat.newLocal") : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
-  const triageLanes = selectAgentsBoard(threads, {
+  const triageLanes = selectAgentsBoard(filteredListedThreads, {
     lastVisitedAt: (thread) =>
       resolveThreadLastVisitedAt(
         thread.lastVisitedAt,
@@ -3868,7 +3887,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const triageActiveCount =
     triageLanes.needsYou.length + triageLanes.working.length + triageLanes.review.length;
   const allOpenThreadCount = pinnedThreads.length + activeThreads.length + workingThreads.length;
-  const isTriageView = sidebarViewMode === "active" && !isSearchingThreads;
+  const isTriageView = sidebarViewMode !== "all" && !isSearchingThreads;
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
@@ -3910,6 +3929,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       activeCount: triageActiveCount,
                       workingCount: triageLanes.working.length,
                       needsYouCount: triageLanes.needsYou.length,
+                    }
+                  : null
+              }
+              tagFilter={
+                projects.length > 0
+                  ? {
+                      tags: sidebarTagCounts,
+                      selectedTag,
+                      onSelectTag: setSelectedTag,
                     }
                   : null
               }
@@ -4232,6 +4260,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           pinningSupported={serverConfigs.has(thread.environmentId)}
                           multiplePullRequestsSupported={serverConfigs.has(thread.environmentId)}
                           isPinned={thread.pinnedAt != null}
+                          tags={threadTagsByKey[threadKey]}
                           dropVerb={
                             dragState?.activeKey === threadKey
                               ? resolveSidebarDropVerb(dragState.activeSection, dragTargetSection)
@@ -4295,7 +4324,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     const from =
                       isContextDrag || draggedOutline ? null : (dragState?.activeSection ?? null);
                     const renderActiveTriageView = () => {
-                      const laneSections = [
+                      const needsYouOnly = sidebarViewMode === "needs-you";
+                      const allLaneSections = [
                         {
                           id: "needsYou",
                           label: gt({ context: "agents board lane" })`Needs you`,
@@ -4314,7 +4344,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           dotClassName: "bg-sidebar-foreground/70",
                           threads: triageLanes.review,
                         },
-                      ].filter((lane) => lane.threads.length > 0);
+                      ];
+                      const laneSections = (
+                        needsYouOnly ? allLaneSections.slice(0, 1) : allLaneSections
+                      ).filter((lane) => lane.threads.length > 0);
                       if (laneSections.length === 0) {
                         return (
                           <li
@@ -4322,18 +4355,33 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             className="mt-2 list-none rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] px-3 py-6 text-center"
                           >
                             <p className="text-xs font-medium text-sidebar-foreground">
-                              <T>All clear</T>
+                              {needsYouOnly ? <T>No threads need you</T> : <T>All clear</T>}
                             </p>
                             <p className="mt-1 text-2xs text-sidebar-muted-foreground">
-                              <T>No threads are working or waiting on you right now.</T>
+                              {needsYouOnly ? (
+                                <T>Approvals, questions, and failed runs will show up here.</T>
+                              ) : (
+                                <T>No threads are working or waiting on you right now.</T>
+                              )}
                             </p>
-                            <button
-                              type="button"
-                              onClick={() => setSidebarViewMode("all")}
-                              className="mt-3 inline-flex cursor-pointer items-center rounded-md border border-(--workbench-hairline) bg-sidebar-row-active px-2.5 py-1 text-2xs font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-row-hover"
-                            >
-                              <T>Show all threads</T>
-                            </button>
+                            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+                              {needsYouOnly ? (
+                                <button
+                                  type="button"
+                                  onClick={openGlobalApprovalsInbox}
+                                  className="inline-flex cursor-pointer items-center rounded-md border border-(--workbench-hairline) bg-sidebar-row-active px-2.5 py-1 text-2xs font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-row-hover"
+                                >
+                                  <T>Approvals inbox</T>
+                                </button>
+                              ) : null}
+                              <button
+                                type="button"
+                                onClick={() => setSidebarViewMode("all")}
+                                className="inline-flex cursor-pointer items-center rounded-md border border-(--workbench-hairline) bg-sidebar-row-active px-2.5 py-1 text-2xs font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-row-hover"
+                              >
+                                <T>Show all threads</T>
+                              </button>
+                            </div>
                           </li>
                         );
                       }
@@ -4351,9 +4399,20 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               />
                               {lane.label}
                             </span>
-                            <span className="text-2xs tabular-nums text-sidebar-muted-foreground/80">
-                              {lane.threads.length}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              {lane.id === "needsYou" ? (
+                                <button
+                                  type="button"
+                                  onClick={openGlobalApprovalsInbox}
+                                  className="cursor-pointer text-2xs font-medium text-sidebar-foreground/80 transition-colors hover:text-sidebar-foreground"
+                                >
+                                  <T>Inbox</T>
+                                </button>
+                              ) : null}
+                              <span className="text-2xs tabular-nums text-sidebar-muted-foreground/80">
+                                {lane.threads.length}
+                              </span>
+                            </div>
                           </div>
                           <ul role="presentation" className="flex flex-col gap-0.5">
                             {lane.threads.map((thread) =>

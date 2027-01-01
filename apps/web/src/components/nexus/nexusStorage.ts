@@ -15,6 +15,18 @@ export interface NexusScratchpadEntry {
 
 const PROMPT_LIBRARY_KEY = "nexuscode:prompt-library:v1";
 const SCRATCHPAD_KEY = "nexuscode:scratchpad:v1";
+const THREAD_TAGS_KEY = "nexuscode:thread-tags:v1";
+
+export const PRESET_THREAD_TAGS = [
+  "bug",
+  "feature",
+  "review",
+  "refactor",
+  "blocked",
+  "urgent",
+] as const;
+
+const EMPTY_TAGS: readonly string[] = [];
 
 // oxlint-disable t3code/no-untranslated-copy -- persisted user-editable prompt templates and injected LLM context text
 export const DEFAULT_NEXUS_PROMPTS: readonly NexusPromptTemplate[] = [
@@ -52,12 +64,16 @@ export const DEFAULT_NEXUS_PROMPTS: readonly NexusPromptTemplate[] = [
 type Listener = () => void;
 const promptListeners = new Set<Listener>();
 const scratchpadListeners = new Set<Listener>();
+const threadTagListeners = new Set<Listener>();
 
 let cachedPromptsRaw: string | null | undefined;
 let cachedPrompts: readonly NexusPromptTemplate[] = DEFAULT_NEXUS_PROMPTS;
 
 let cachedScratchpadsRaw: string | null | undefined;
 let cachedScratchpads: Readonly<Record<string, NexusScratchpadEntry>> = {};
+
+let cachedThreadTagsRaw: string | null | undefined;
+let cachedThreadTags: Readonly<Record<string, readonly string[]>> = {};
 
 function emit(listeners: Set<Listener>) {
   for (const listener of listeners) listener();
@@ -257,4 +273,145 @@ export function writeNexusScratchpad(projectId: string | null, text: string) {
   cachedScratchpadsRaw = serialized;
   cachedScratchpads = next;
   emit(scratchpadListeners);
+}
+
+const MAX_THREAD_TAG_LENGTH = 24;
+const MAX_TAGS_PER_THREAD = 8;
+
+export function normalizeThreadTag(raw: string): string | null {
+  const cleaned = raw
+    .trim()
+    .replace(/^#+/, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, MAX_THREAD_TAG_LENGTH)
+    .replace(/-+$/g, "");
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+function readThreadTagsSnapshot(): Readonly<Record<string, readonly string[]>> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(THREAD_TAGS_KEY);
+    if (raw === cachedThreadTagsRaw) return cachedThreadTags;
+    cachedThreadTagsRaw = raw;
+    if (!raw) {
+      cachedThreadTags = {};
+      return cachedThreadTags;
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      cachedThreadTags = {};
+      return cachedThreadTags;
+    }
+    const next: Record<string, readonly string[]> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (!Array.isArray(value)) continue;
+      const tags: string[] = [];
+      for (const item of value) {
+        if (typeof item !== "string") continue;
+        const normalized = normalizeThreadTag(item);
+        if (normalized && !tags.includes(normalized)) tags.push(normalized);
+        if (tags.length >= MAX_TAGS_PER_THREAD) break;
+      }
+      if (tags.length > 0) next[key] = tags;
+    }
+    cachedThreadTags = next;
+    return cachedThreadTags;
+  } catch {
+    return {};
+  }
+}
+
+function writeThreadTags(next: Readonly<Record<string, readonly string[]>>) {
+  if (typeof window === "undefined") return;
+  const serialized = JSON.stringify(next);
+  try {
+    window.localStorage.setItem(THREAD_TAGS_KEY, serialized);
+  } catch {
+    return;
+  }
+  cachedThreadTagsRaw = serialized;
+  cachedThreadTags = next;
+  emit(threadTagListeners);
+}
+
+export function useNexusThreadTags(): Readonly<Record<string, readonly string[]>> {
+  return useSyncExternalStore(
+    (listener) => {
+      threadTagListeners.add(listener);
+      const onStorage = (event: StorageEvent) => {
+        if (event.key === THREAD_TAGS_KEY) {
+          cachedThreadTagsRaw = undefined;
+          listener();
+        }
+      };
+      window.addEventListener("storage", onStorage);
+      return () => {
+        threadTagListeners.delete(listener);
+        window.removeEventListener("storage", onStorage);
+      };
+    },
+    readThreadTagsSnapshot,
+    () => ({}) as Readonly<Record<string, readonly string[]>>,
+  );
+}
+
+export function useNexusThreadTagsForThread(threadKey: string): readonly string[] {
+  const all = useNexusThreadTags();
+  return all[threadKey] ?? EMPTY_TAGS;
+}
+
+export function setNexusThreadTags(threadKey: string, rawTags: readonly string[]) {
+  const normalized: string[] = [];
+  for (const raw of rawTags) {
+    const tag = normalizeThreadTag(raw);
+    if (tag && !normalized.includes(tag)) normalized.push(tag);
+    if (normalized.length >= MAX_TAGS_PER_THREAD) break;
+  }
+  const current = readThreadTagsSnapshot();
+  const next: Record<string, readonly string[]> = { ...current };
+  if (normalized.length === 0) {
+    delete next[threadKey];
+  } else {
+    next[threadKey] = normalized;
+  }
+  writeThreadTags(next);
+}
+
+export function toggleNexusThreadTag(threadKey: string, rawTag: string) {
+  const tag = normalizeThreadTag(rawTag);
+  if (!tag) return;
+  const current = readThreadTagsSnapshot()[threadKey] ?? EMPTY_TAGS;
+  if (current.includes(tag)) {
+    setNexusThreadTags(
+      threadKey,
+      current.filter((entry) => entry !== tag),
+    );
+  } else {
+    setNexusThreadTags(threadKey, [...current, tag]);
+  }
+}
+
+export interface ThreadTagCount {
+  readonly tag: string;
+  readonly count: number;
+}
+
+export function collectThreadTagCounts(
+  threadKeys: Iterable<string>,
+  tagsByThread: Readonly<Record<string, readonly string[]>>,
+): readonly ThreadTagCount[] {
+  const counts = new Map<string, number>();
+  for (const key of threadKeys) {
+    const tags = tagsByThread[key];
+    if (!tags) continue;
+    for (const tag of tags) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .map(([tag, count]) => ({ tag, count }))
+    .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 }

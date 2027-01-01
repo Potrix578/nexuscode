@@ -1,13 +1,23 @@
 import { thrownErrorMessage } from "@nexuscode/client-runtime/errors";
 import { comparisonSearch, findThreadComparison } from "@nexuscode/client-runtime/comparisons";
 import { useComparisons } from "~/comparisonStore";
-import { BookmarkIcon, Columns3Icon, NotebookPenIcon } from "lucide-react";
+import {
+  BookmarkIcon,
+  Columns3Icon,
+  NotebookPenIcon,
+  ShieldAlertIcon,
+  TagIcon,
+} from "lucide-react";
+import { useAgentsBoard } from "./agents/useAgentsBoard";
+import { openGlobalApprovalsInbox, splitNeedsYouThreads } from "./nexus/GlobalApprovalsInboxDialog";
 import {
   filterNexusPromptsForProject,
   formatScratchpadPromptInjection,
   useNexusPrompts,
   useNexusScratchpad,
+  useNexusThreadTags,
 } from "./nexus/nexusStorage";
+import { openThreadTagsDialog } from "./nexus/ThreadTagsDialog";
 import { isWindowsDesktop } from "~/lib/windowControlsOverlay";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type MessageResolver } from "../i18n/messages";
@@ -949,6 +959,11 @@ function OpenCommandPaletteDialog(props: {
   });
   const nexusPrompts = useNexusPrompts();
   const nexusScratchpad = useNexusScratchpad(currentProjectId);
+  const nexusThreadTags = useNexusThreadTags();
+  const agentsBoard = useAgentsBoard();
+  const { approvalThreads: inboxApprovalThreads } = splitNeedsYouThreads(
+    agentsBoard.lanes.needsYou,
+  );
   const scratchTargetEnvironmentId = scratchEnvironmentId(currentProjectEnvironmentId);
   const supportsTriage = (environmentId: EnvironmentId | null) =>
     environments.find((environment) => environment.environmentId === environmentId)?.serverConfig
@@ -2080,6 +2095,43 @@ function OpenCommandPaletteDialog(props: {
         },
       });
     }
+  }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:approvals-inbox",
+    searchTerms: ["approvals", "inbox", "permissions", "pending", "needs", "you", "review"],
+    title: gt`Open approvals inbox`,
+    ...(inboxApprovalThreads.length > 0
+      ? { description: gt`${{ count: inboxApprovalThreads.length }} pending` }
+      : {}),
+    icon: <ShieldAlertIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      openGlobalApprovalsInbox();
+    },
+  });
+
+  if (activeThread !== null) {
+    const activeThreadKey = scopedThreadKey(
+      scopeThreadRef(activeThread.environmentId, activeThread.id),
+    );
+    const activeThreadTags = nexusThreadTags[activeThreadKey] ?? [];
+    actionItems.push({
+      kind: "action",
+      value: "action:edit-thread-tags",
+      searchTerms: ["tags", "tag", "label", "labels", "thread", "organize", "filter"],
+      title: gt`Edit thread tags`,
+      ...(activeThreadTags.length > 0
+        ? { description: activeThreadTags.map((tag) => `#${tag}`).join(" ") }
+        : {}),
+      icon: <TagIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        openThreadTagsDialog({
+          threadKey: activeThreadKey,
+          threadTitle: activeThread.title,
+        });
+      },
+    });
   }
 
   if (environments.some((environment) => environment.serverConfig !== null)) {

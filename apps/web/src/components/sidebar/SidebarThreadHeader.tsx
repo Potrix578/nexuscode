@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { PlusIcon, SearchIcon, XIcon } from "lucide-react";
+import { HashIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -10,6 +10,7 @@ import {
 import { useStore } from "zustand";
 
 import { cn } from "~/lib/utils";
+import type { ThreadTagCount } from "../nexus/nexusStorage";
 import { Button } from "../ui/button";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -21,7 +22,7 @@ import {
   type SearchHighlight,
 } from "./SidebarSearchResults";
 
-export type SidebarViewMode = "all" | "active";
+export type SidebarViewMode = "all" | "active" | "needs-you";
 
 export interface SidebarViewFilterProps {
   readonly mode: SidebarViewMode;
@@ -32,10 +33,17 @@ export interface SidebarViewFilterProps {
   readonly needsYouCount: number;
 }
 
+export interface SidebarTagFilterProps {
+  readonly tags: readonly ThreadTagCount[];
+  readonly selectedTag: string | null;
+  readonly onSelectTag: (tag: string | null) => void;
+}
+
 export interface SidebarThreadHeaderProps {
   hasProjects: boolean;
   projectScope: ReactNode;
   viewFilter?: SidebarViewFilterProps | null;
+  tagFilter?: SidebarTagFilterProps | null;
   onNewThread: (event: ReactMouseEvent) => void;
   newThreadDisabled: boolean;
   newThreadShortcutLabel: string | null | undefined;
@@ -56,6 +64,7 @@ export function SidebarThreadHeader({
   hasProjects,
   projectScope,
   viewFilter,
+  tagFilter,
   onNewThread,
   newThreadDisabled,
   newThreadShortcutLabel,
@@ -156,7 +165,7 @@ export function SidebarThreadHeader({
           role="group"
           aria-label={gt`Thread view`}
           data-sidebar-view-filter
-          className="mt-0.5 grid grid-cols-2 gap-0.5 rounded-lg border border-foreground/[0.06] bg-foreground/[0.025] p-0.5"
+          className="mt-0.5 grid grid-cols-3 gap-0.5 rounded-lg border border-foreground/[0.06] bg-foreground/[0.025] p-0.5"
         >
           <button
             type="button"
@@ -164,13 +173,13 @@ export function SidebarThreadHeader({
             data-sidebar-view-mode="all"
             onClick={() => viewFilter.onChange("all")}
             className={cn(
-              "flex h-6.5 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              "flex h-6.5 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               viewFilter.mode === "all"
                 ? "bg-sidebar-row-active text-sidebar-foreground"
                 : "text-sidebar-muted-foreground hover:text-sidebar-foreground",
             )}
           >
-            <span>{gt`All`}</span>
+            <span className="truncate">{gt`All`}</span>
             <span className="text-2xs font-normal text-sidebar-muted-foreground tabular-nums">
               {viewFilter.allCount}
             </span>
@@ -181,7 +190,7 @@ export function SidebarThreadHeader({
             data-sidebar-view-mode="active"
             onClick={() => viewFilter.onChange("active")}
             className={cn(
-              "flex h-6.5 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              "flex h-6.5 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               viewFilter.mode === "active"
                 ? "bg-sidebar-row-active text-sidebar-foreground"
                 : "text-sidebar-muted-foreground hover:text-sidebar-foreground",
@@ -189,14 +198,78 @@ export function SidebarThreadHeader({
           >
             {viewFilter.workingCount > 0 ? (
               <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-success" />
-            ) : viewFilter.needsYouCount > 0 ? (
-              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
             ) : null}
-            <span>{gt`Active`}</span>
+            <span className="truncate">{gt`Active`}</span>
             <span className="text-2xs font-normal text-sidebar-muted-foreground tabular-nums">
               {viewFilter.activeCount}
             </span>
           </button>
+          <button
+            type="button"
+            aria-pressed={viewFilter.mode === "needs-you"}
+            data-sidebar-view-mode="needs-you"
+            onClick={() => viewFilter.onChange("needs-you")}
+            className={cn(
+              "flex h-6.5 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              viewFilter.mode === "needs-you"
+                ? "bg-sidebar-row-active text-sidebar-foreground"
+                : "text-sidebar-muted-foreground hover:text-sidebar-foreground",
+            )}
+          >
+            {viewFilter.needsYouCount > 0 ? (
+              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
+            ) : null}
+            <span className="truncate">{gt`Needs you`}</span>
+            {viewFilter.needsYouCount > 0 ? (
+              <span className="text-2xs font-normal text-sidebar-muted-foreground tabular-nums">
+                {viewFilter.needsYouCount}
+              </span>
+            ) : null}
+          </button>
+        </div>
+      ) : null}
+
+      {tagFilter &&
+      !isSearching &&
+      (tagFilter.tags.length > 0 || tagFilter.selectedTag !== null) ? (
+        <div
+          role="group"
+          aria-label={gt`Filter by tag`}
+          data-sidebar-tag-filter
+          className="mt-0.5 flex flex-wrap items-center gap-1 px-0.5"
+        >
+          {tagFilter.selectedTag !== null ? (
+            <button
+              type="button"
+              onClick={() => tagFilter.onSelectTag(null)}
+              className="inline-flex h-5 cursor-pointer items-center gap-1 rounded-md border border-foreground/15 bg-sidebar-row-active px-1.5 text-2xs font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-row-hover"
+            >
+              <span>{gt`All tags`}</span>
+              <XIcon className="size-2.5 text-sidebar-muted-foreground" aria-hidden="true" />
+            </button>
+          ) : null}
+          {tagFilter.tags.map(({ tag, count }) => {
+            const active = tagFilter.selectedTag === tag;
+            return (
+              <button
+                key={tag}
+                type="button"
+                aria-pressed={active}
+                data-sidebar-tag-chip={tag}
+                onClick={() => tagFilter.onSelectTag(active ? null : tag)}
+                className={cn(
+                  "inline-flex h-5 cursor-pointer items-center gap-0.5 rounded-md border px-1.5 font-mono text-2xs transition-colors",
+                  active
+                    ? "border-foreground/20 bg-sidebar-row-active text-sidebar-foreground"
+                    : "border-foreground/[0.06] bg-foreground/[0.025] text-sidebar-muted-foreground hover:border-foreground/15 hover:text-sidebar-foreground",
+                )}
+              >
+                <HashIcon className="size-2.5 opacity-60" aria-hidden="true" />
+                <span>{tag}</span>
+                <span className="ml-0.5 opacity-65 tabular-nums">{count}</span>
+              </button>
+            );
+          })}
         </div>
       ) : null}
     </div>

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  collectThreadTagCounts,
   DEFAULT_NEXUS_PROMPTS,
   filterNexusPromptsForProject,
   formatScratchpadPromptInjection,
+  normalizeThreadTag,
   promptTemplateSlug,
 } from "./nexusStorage";
 import {
@@ -96,5 +98,29 @@ describe("composer slash command search for Prompt Library and Scratchpad", () =
       "prompt-template:builtin-review",
     ]);
     expect(searchSlashCommandItems(items, "notes").map((item) => item.id)).toEqual(["slash:notes"]);
+  });
+});
+
+describe("thread tags helpers", () => {
+  it("normalizes user-entered thread tags cleanly", () => {
+    expect(normalizeThreadTag("  #Bug Fix  ")).toBe("bug-fix");
+    expect(normalizeThreadTag("Review_Ready")).toBe("review_ready");
+    expect(normalizeThreadTag("###   ")).toBeNull();
+    expect(normalizeThreadTag("a".repeat(40))).toHaveLength(24);
+  });
+
+  it("aggregates tag counts across visible thread keys sorted by frequency then name", () => {
+    const counts = collectThreadTagCounts(["t1", "t2", "t3"], {
+      t1: ["review", "bug"],
+      t2: ["bug", "urgent"],
+      t3: ["feature"],
+      hidden: ["bug", "bug-only-hidden"],
+    });
+    expect(counts).toEqual([
+      { tag: "bug", count: 2 },
+      { tag: "feature", count: 1 },
+      { tag: "review", count: 1 },
+      { tag: "urgent", count: 1 },
+    ]);
   });
 });

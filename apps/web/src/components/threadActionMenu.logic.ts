@@ -23,6 +23,7 @@ export type ThreadActionMenuId =
   | `snooze:${string}`
   | "unsnooze"
   | GroupMenuId
+  | "edit-tags"
   | "rename"
   | "regenerate-title"
   | "mark-unread"
@@ -113,6 +114,8 @@ export interface ThreadActionMenuState {
   readonly isPoppedOut?: boolean;
   /** False where no inline title editor is rendered, such as sidebar search results. */
   readonly canRename?: boolean;
+  /** Local client-side tags dialog available from the sidebar menu. */
+  readonly canEditTags?: boolean;
   readonly grouped?: boolean;
   /** The groups this thread can join. */
   readonly groups?: ReadonlyArray<ThreadGroup>;
@@ -172,6 +175,7 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "new-thread-on-branch",
     "project-settings",
     "mark-unread",
+    "edit-tags",
     "share-guest",
     "copy",
     "copy-path",
@@ -475,6 +479,14 @@ export function buildSidebarThreadMenuItems(
         label: resolve(msg("Rename…")),
         disabled: state.canRename === false,
       },
+      ...(state.canEditTags
+        ? [
+            {
+              id: "edit-tags" as const,
+              label: resolve(msg("Tags…")),
+            },
+          ]
+        : []),
       ...(state.supports.titleRegeneration
         ? [
             {
