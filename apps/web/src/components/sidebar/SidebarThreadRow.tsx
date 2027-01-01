@@ -843,6 +843,31 @@ export function resolveSidebarThreadStatus(
   return { status, topStatus, isWoke, isUnread };
 }
 
+/** Leading mark of a one-line row: a green dot while the agent works, a ring when it needs you. */
+export function ThreadStatusMark(props: {
+  readonly status: ThreadListStatus;
+  readonly className?: string | undefined;
+}) {
+  const { status } = props;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "size-1.5 shrink-0 rounded-full",
+        status === "preparing" || status === "working"
+          ? "bg-success"
+          : status === "approval" ||
+              status === "input" ||
+              status === "action" ||
+              status === "request"
+            ? "border border-foreground/80"
+            : null,
+        props.className,
+      )}
+    />
+  );
+}
+
 export function ThreadTopStatusLabel(props: {
   topStatus: NonNullable<ReturnType<typeof resolveSidebarThreadStatus>["topStatus"]>;
   status: ThreadListStatus;
@@ -1883,6 +1908,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     const outline = variant === "outline";
     const multiline = variant === "folder-multiline" || outline;
     const inFolder = variant === "folder" || multiline;
+    const statusMark = inFolder && !outline;
     // content-visibility clips a box's contents to that box, and an outline row's connector crosses
     // the 1px gap above the row. So an outline row skips its surface, not the whole item. The hint
     // sizes the content box, so the surface's hint leaves out its own block padding.
@@ -1997,6 +2023,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               </span>
             )}
             {outline && shows("projectIcon") ? projectFavicon : null}
+            {statusMark ? <ThreadStatusMark status={status} className="-ms-4" /> : null}
             {draftIndicator}
             {title}
             {outline ? (
@@ -2050,8 +2077,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       <AlarmClockIcon aria-hidden className="size-3" />
                       <SnoozeWakeLabel snoozedUntil={props.snoozedUntil} />
                     </span>
-                  ) : (inFolder || isWokeStatus) && topStatus ? (
-                    // Folder rows have no status line, so the status takes the time slot.
+                  ) : (inFolder || isWokeStatus) &&
+                    topStatus &&
+                    !(statusMark && topStatus.icon === "working") ? (
+                    // Folder rows have no status line, so the status takes the time slot. The mark
+                    // before the title already says that the agent works.
                     // Outline rows keep the room for the title and show the icon alone.
                     <span
                       className={cn(

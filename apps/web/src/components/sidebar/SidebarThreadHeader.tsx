@@ -73,7 +73,7 @@ export function SidebarThreadHeader({
             data-sidebar-new-thread
             disabled={newThreadDisabled}
             onClick={onNewThread}
-            className="flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-border bg-card/85 px-2.5 text-[13px] font-medium text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+            className="flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-border bg-card/85 px-2.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
           />
         }
         label={
@@ -96,7 +96,7 @@ export function SidebarThreadHeader({
           <span className="truncate">{gt`New thread`}</span>
         </span>
         {newThreadShortcutLabel ? (
-          <span className="shrink-0 font-mono text-[10px] text-muted-foreground/80">
+          <span className="shrink-0 font-mono text-3xs text-muted-foreground/80">
             {newThreadShortcutLabel}
           </span>
         ) : null}
@@ -137,10 +137,10 @@ export function SidebarThreadHeader({
         {hasProjects ? <div className="flex shrink-0 items-center">{projectScope}</div> : null}
       </div>
 
-      <div className="flex items-center justify-between px-1 pt-0.5">
+      <div className="flex items-center justify-between px-2.5 pt-0.5">
         <span
           data-sidebar-thread-list-label
-          className="font-mono text-[10px] uppercase tracking-[0.08em] text-sidebar-muted-foreground/65"
+          className="font-mono text-3xs uppercase tracking-wider text-sidebar-muted-foreground/65"
         >
           {showProjectFolders ? gt`Projects` : gt`Threads`}
         </span>

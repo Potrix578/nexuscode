@@ -6,7 +6,7 @@ NexusCode is an open-source, Pure Graphite desktop and web workbench for coding 
 
 1. **Open at the core:** Distributed under the [MIT License](LICENSE).
 2. **Performance without compromise:** Keep WebSocket payloads lean, avoid continuously repainting GPU-heavy CSS animations, and keep list rendering fast.
-3. **Pure Graphite visual identity:** Quiet graphite surfaces (`#0f0f10` / `#141415` / `#19191b` / `#232325`), crisp off-white primary ink (`#ededed`), semantic green (`#4cc38a`) strictly for live/active status, edge-to-edge Command Deck, and editorial notebook conversation timeline.
+3. **Pure Graphite visual identity:** Quiet graphite surfaces (`#0f0f10` / `#141415` / `#19191b` / `#232325`), crisp off-white primary ink (`#ededed`), and semantic green (`#4cc38a`) only for live/active status and added diff lines. Threads lead the sidebar, one line each and grouped by project. The main panel is framed over the darker sidebar. The conversation and the composer card share one centered column, and a new session puts the composer under the heading with threads to resume below it. There is no status bar.
 4. **Local-first & remote-ready:** Works locally with zero cloud dependency while supporting LAN and remote WebSocket connections.
 
 ## Workspace Layout

@@ -242,6 +242,7 @@ import { useMediaQuery } from "../hooks/useMediaQuery";
 import { FileMetadataThreadProvider } from "../hooks/FileMetadataThreadProvider";
 import { useRightPanelSheetLayout } from "../hooks/useRightPanelSheetLayout";
 import { Popover, PopoverCreateHandle, PopoverPopup, PopoverTrigger } from "./ui/popover";
+import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import {
   selectThreadPanelOpen,
   selectThreadRightPanelState,
@@ -385,6 +386,7 @@ import {
 } from "./chat/composerPromptHistory";
 import { openCommandPalette } from "../commandPaletteBus";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
+import { DraftHeroResumeList } from "./chat/DraftHeroResumeList";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -3798,7 +3800,8 @@ export default function ChatView(props: ChatViewProps) {
     const trimmed = snippet.trim();
     if (!trimmed) return;
     const current = promptRef.current;
-    const next = current.trim().length > 0 ? `${current.replace(/\s+$/, "")}\n\n${trimmed}` : trimmed;
+    const next =
+      current.trim().length > 0 ? `${current.replace(/\s+$/, "")}\n\n${trimmed}` : trimmed;
     setComposerDraftPrompt(composerDraftTarget, next);
     scheduleComposerFocusStable();
   });
@@ -4148,27 +4151,33 @@ export default function ChatView(props: ChatViewProps) {
       Ctrl+K
     </button>
   );
-  const windowsComposerTools = windowsWorkbench ? (
+  const composerTools = embedded ? null : (
     <Popover>
       <PopoverTrigger
         render={
           <button
             type="button"
-            className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className={cn(
+              "grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              // Phones keep the composer's controls to what fits.
+              !windowsWorkbench && "max-sm:hidden",
+            )}
             aria-label={gt`Composer tools`}
           />
         }
       >
         <EllipsisIcon className="size-4" />
       </PopoverTrigger>
-      <PopoverPopup side="top" align="end" className="flex flex-wrap items-center gap-1">
-        {contextTool}
-        {promptTool}
-        {notesTool}
-        {paletteTool}
+      <PopoverPopup side="top" align="end">
+        <div className="flex flex-wrap items-center gap-1">
+          {contextTool}
+          {promptTool}
+          {notesTool}
+          {paletteTool}
+        </div>
       </PopoverPopup>
     </Popover>
-  ) : null;
+  );
   const currentBranch = gitStatusQuery.data?.refName ?? activeThreadBranch;
   const rightPanelContent = activeThreadRef ? (
     <ThreadRightPanelSurfaceContent
@@ -4253,14 +4262,19 @@ export default function ChatView(props: ChatViewProps) {
       {windowsWorkbench ? (
         <div data-windows-workspace-actions className="flex min-w-0 items-center gap-1">
           {currentBranch ? (
-            <span
-              data-windows-branch-label
-              className="items-center gap-1.5 px-2 text-xs text-muted-foreground"
-              title={currentBranch}
+            <SharedTooltipTrigger
+              label={currentBranch}
+              side="bottom"
+              render={
+                <span
+                  data-windows-branch-label
+                  className="items-center gap-1.5 px-2 text-xs text-muted-foreground"
+                />
+              }
             >
               <GitBranchIcon className="size-3.5 shrink-0" />
               <span className="max-w-24 truncate">{currentBranch}</span>
-            </span>
+            </SharedTooltipTrigger>
           ) : null}
           {diffAvailable ? (
             <button
@@ -4314,6 +4328,7 @@ export default function ChatView(props: ChatViewProps) {
   const content = (
     <div
       ref={setWorkspaceLayoutElement}
+      data-workbench={embedded ? undefined : true}
       data-windows-workbench={windowsWorkbench || undefined}
       className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background"
     >
@@ -4580,15 +4595,26 @@ export default function ChatView(props: ChatViewProps) {
               }}
               inert={isRevertingCheckpoint}
               data-chat-composer-overlay="true"
+              data-draft-hero={isDraftHeroState || undefined}
               className={cn(
                 TIMELINE_SELECTION_DRAG_LOCK_CLASS,
+                "scrollbar-gutter-both",
                 isDraftHeroState
-                  ? "pointer-events-none absolute inset-0 z-20 flex flex-col justify-between pt-4"
+                  ? cn(
+                      "pointer-events-none absolute inset-0 z-20 flex flex-col justify-between pt-4",
+                      // The composer grows downward from a fixed top, so the heading stays put.
+                      !embedded && "sm:pointer-events-auto sm:justify-start sm:overflow-y-auto",
+                    )
                   : "pointer-events-none absolute inset-x-0 bottom-0 z-20 pt-1.5 sm:pt-2",
               )}
             >
               {isDraftHeroState ? (
-                <div className="chat-composer-lane flex min-h-0 flex-1 w-full flex-col justify-center overflow-y-auto py-6">
+                <div
+                  className={cn(
+                    "chat-composer-lane scrollbar-gutter-both flex min-h-0 flex-1 w-full flex-col justify-center overflow-y-auto py-6",
+                    !embedded && "sm:flex-none sm:overflow-visible sm:pt-0 sm:pb-3",
+                  )}
+                >
                   <div
                     className="pointer-events-auto mx-auto w-full max-w-(--chat-content-max-width)"
                     style={
@@ -4867,7 +4893,7 @@ export default function ChatView(props: ChatViewProps) {
                                 permissionsShownInStrip={
                                   showComposerContextStrip && !isServerThread
                                 }
-                                workspaceTools={windowsComposerTools}
+                                workspaceTools={composerTools}
                                 promptRef={promptRef}
                                 composerImagesRef={composerImagesRef}
                                 composerFilesRef={composerFilesRef}
@@ -4928,39 +4954,13 @@ export default function ChatView(props: ChatViewProps) {
                   </div>
                 </div>
               </div>
-              <div
-                data-nexus-status-bar=""
-                hidden={windowsWorkbench && composerMounted}
-                className={cn(
-                  "pointer-events-auto hidden h-7 w-full shrink-0 items-center justify-between gap-3 border-t border-border bg-sidebar px-3 font-mono text-[11px] text-muted-foreground",
-                  (!windowsWorkbench || !composerMounted) && "sm:flex",
-                )}
-              >
-                <div className="flex min-w-0 items-center gap-3 ps-1">
-                  <span className="inline-flex items-center gap-1.5 text-foreground/85">
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "size-1.5 rounded-full",
-                        activeEnvironmentUnavailable ? "bg-muted-foreground/45" : "bg-[#4cc38a]",
-                      )}
-                    />
-                    {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-                    <span>NexusCode</span>
-                  </span>
-                  {activeProject?.title ? (
-                    <span className="truncate text-muted-foreground">{activeProject.title}</span>
-                  ) : null}
+              {isDraftHeroState && !embedded ? (
+                <div className="chat-composer-lane pointer-events-auto hidden w-full shrink-0 pt-8 pb-10 sm:block">
+                  <div className="mx-auto w-full max-w-(--chat-content-max-width)">
+                    <DraftHeroResumeList />
+                  </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1.5 tabular-nums">
-                  {contextTool}
-                  <span aria-hidden className="h-3 w-px bg-border/80" />
-                  {promptTool}
-                  {notesTool}
-                  <span aria-hidden className="h-3 w-px bg-border/80" />
-                  {paletteTool}
-                </div>
-              </div>
+              ) : null}
             </div>
 
             {canOperatePreview && activeThreadRef && activeEnvironmentServerBrowser ? (

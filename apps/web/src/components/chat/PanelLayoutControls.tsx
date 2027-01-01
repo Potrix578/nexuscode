@@ -66,7 +66,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
   const closeFromPanelByPointer = useRef(false);
   const threadPanelToggle = (
     <Toggle
-      className="relative size-6 shrink-0 rounded-[4px] [-webkit-app-region:no-drag]"
+      className="relative size-6 shrink-0 [-webkit-app-region:no-drag]"
       pressed={threadPanelOpen}
       onPressedChange={threadPanelPresentation === "popover" ? undefined : onToggleThreadPanel}
       aria-label={gt`Toggle thread details panel`}
@@ -113,7 +113,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
           side="bottom"
         >
           <Toggle
-            className="size-6 shrink-0 rounded-[4px] [-webkit-app-region:no-drag]"
+            className="size-6 shrink-0 [-webkit-app-region:no-drag]"
             pressed={terminalOpen}
             onPointerEnter={terminalAvailable ? preloadThreadTerminalDrawer : undefined}
             onFocus={terminalAvailable ? preloadThreadTerminalDrawer : undefined}
@@ -143,7 +143,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
           side="bottom"
         >
           <Toggle
-            className="size-6 shrink-0 rounded-[4px] [-webkit-app-region:no-drag]"
+            className="size-6 shrink-0 [-webkit-app-region:no-drag]"
             pressed={rightPanelOpen}
             onPointerDown={() => {
               // The press moves focus onto this button, so read where it was first.
@@ -263,7 +263,7 @@ export function WorkspaceTitlebarControls(props: {
     <div
       ref={controlsRef}
       className={cn(
-        "pointer-events-none fixed top-[var(--workspace-controls-top)] right-[var(--workspace-controls-right)] z-50 mr-px flex h-[var(--workspace-topbar-height)] items-center gap-1 [-webkit-app-region:no-drag]",
+        "pointer-events-none fixed top-[calc(var(--workspace-controls-top)+var(--workspace-frame-inset,0px))] right-[calc(var(--workspace-controls-right)+var(--workspace-frame-inset,0px))] z-50 mr-px flex h-[var(--workspace-topbar-height)] items-center gap-1 [-webkit-app-region:no-drag]",
         mobileSidebarSheetMounted && "hidden",
       )}
       data-workspace-titlebar-controls

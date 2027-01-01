@@ -1,9 +1,4 @@
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ChartNoAxesColumnIcon,
-  SettingsIcon,
-} from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -78,7 +73,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           {pillLabel ? (
             <span
               data-environment-identification="pill"
-              className="font-mono text-[11px] text-muted-foreground"
+              className="font-mono text-2xs text-muted-foreground"
             >
               {pillLabel}
             </span>
@@ -188,7 +183,7 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
   );
 }
 
-/** Quiet top-of-sidebar navigation list replacing the bottom 5-icon cluster on desktop. */
+/** Quiet icon row under the thread list, so threads come first. Phones use the footer menu. */
 export const SidebarPrimaryNav = memo(function SidebarPrimaryNav({
   localConnected,
 }: {
@@ -282,21 +277,26 @@ export const SidebarPrimaryNav = memo(function SidebarPrimaryNav({
       ) : null}
       <div className="grid grid-cols-2 gap-1" data-sidebar-nav-items>
         {navItems.map((item) => (
-          <button
+          <SharedTooltipTrigger
             key={item.id}
-            type="button"
-            data-sidebar-destination={item.id}
-            aria-label={item.label}
-            title={item.label}
-            data-active={item.active ? "true" : undefined}
-            aria-current={item.active ? "page" : undefined}
-            onClick={item.onClick}
-            className={cn(
-              "relative flex h-7 min-w-0 cursor-pointer items-center gap-1.5 rounded-md border px-2 text-xs font-medium transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0",
-              item.active
-                ? "border-border bg-sidebar-row-active text-sidebar-foreground"
-                : "border-transparent bg-transparent text-sidebar-muted-foreground hover:border-border/60 hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
-            )}
+            label={item.label}
+            side="top"
+            render={
+              <button
+                type="button"
+                data-sidebar-destination={item.id}
+                aria-label={item.label}
+                data-active={item.active ? "true" : undefined}
+                aria-current={item.active ? "page" : undefined}
+                onClick={item.onClick}
+                className={cn(
+                  "relative flex h-7 min-w-0 cursor-pointer items-center gap-1.5 rounded-md border px-2 text-xs font-medium transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0",
+                  item.active
+                    ? "border-border bg-sidebar-row-active text-sidebar-foreground"
+                    : "border-transparent bg-transparent text-sidebar-muted-foreground hover:border-border/60 hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
+                )}
+              />
+            }
           >
             <span className="flex size-3.5 shrink-0 items-center justify-center opacity-80">
               {item.icon}
@@ -305,10 +305,10 @@ export const SidebarPrimaryNav = memo(function SidebarPrimaryNav({
             {item.badge ? (
               <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
             ) : null}
-          </button>
+          </SharedTooltipTrigger>
         ))}
         {localConnected === undefined ? null : (
-          <span className="flex items-center gap-1.5 ps-1 text-[11px] text-sidebar-muted-foreground">
+          <span className="flex items-center gap-1.5 ps-1 text-2xs text-sidebar-muted-foreground">
             <span
               aria-hidden
               className={cn(

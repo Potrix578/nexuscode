@@ -56,7 +56,6 @@ import {
 import { Tooltip, TooltipPopup, TooltipScrollDismissArea, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { InlineButton } from "../ui/button";
-import { NexusMark } from "../NexusBrand";
 import { DraftProjectName } from "./DraftProjectName";
 import { DraftHeroProjectHeading } from "./DraftHeroProjectHeading";
 import { TriageDraftHero } from "./TriageDraftHero";
@@ -251,16 +250,15 @@ export function DraftHeroHeadline({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-start">
-      <NexusMark className="size-8 rounded-lg" />
-      <div className="mt-5 w-full min-w-0">
+      <div className="w-full min-w-0">
         {hasResolvedProject && !isScratchDraft ? (
           <DraftHeroProjectHeading projectName={resolvedProjectTitle ?? gt`Choose a project`}>
             {projectSelector}
           </DraftHeroProjectHeading>
         ) : (
-          <h1 className="text-left font-medium text-3xl text-foreground tracking-[-0.03em] sm:text-4xl">
+          <h1 className="text-left font-medium text-3xl text-foreground tracking-tight sm:text-4xl">
             {isScratchDraft ? (
-              <T>New session</T>
+              <T>What should we build?</T>
             ) : canChooseProject ? (
               <T>
                 <Var>{projectSelector}</Var> to start
@@ -282,7 +280,7 @@ export function DraftHeroHeadline({
               <button
                 type="button"
                 onClick={openAddProject}
-                className="cursor-pointer text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                className="cursor-pointer text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
                 {gt`Add project`}
               </button>
@@ -296,30 +294,6 @@ export function DraftHeroHeadline({
           <span className="min-w-0 truncate">{gt`In group ${{ name: groupName }}`}</span>
         </p>
       )}
-      <div className="mt-8 flex w-full flex-wrap items-center gap-x-6 gap-y-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
-        <button
-          type="button"
-          onClick={() => openCommandPalette({})}
-          className="inline-flex cursor-pointer items-center gap-2 transition-colors duration-150 hover:text-foreground focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] leading-none text-foreground/80">
-            Ctrl+K
-          </kbd>
-          <span>{gt`Commands`}</span>
-        </button>
-        <span className="inline-flex items-center gap-2">
-          <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] leading-none text-foreground/80">
-            @
-          </kbd>
-          <span>{gt`Files`}</span>
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] leading-none text-foreground/80">
-            /
-          </kbd>
-          <span>{gt`Slash commands`}</span>
-        </span>
-      </div>
     </div>
   );
 }

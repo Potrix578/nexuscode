@@ -1128,7 +1128,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     },
   });
   const boringSidebarEnabled = useClientSettings((settings) =>
-    isWindowsDesktop ? (settings.windowsProjectSidebarEnabled ?? true) : settings.boringSidebarEnabled,
+    isWindowsDesktop
+      ? (settings.windowsProjectSidebarEnabled ?? true)
+      : settings.boringSidebarEnabled,
   );
   const manualProjectOrder = useClientSettings(
     (settings) => settings.sidebarProjectSortOrder === "manual",
@@ -3853,7 +3855,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
-      {isWindowsDesktop ? null : <SidebarPrimaryNav />}
       <SidebarContent
         ref={sidebarContentRef}
         className={cn(
@@ -3883,7 +3884,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           >
             <SidebarThreadHeader
               hasProjects={projects.length > 0 || excludedIds.length > 0}
-              showProjectFolders={isWindowsDesktop && boringSidebarEnabled}
+              showProjectFolders={boringSidebarEnabled}
               projectScope={
                 <SidebarProjectScopeMenu
                   triggerRef={projectScopeTriggerRef}
@@ -4581,13 +4582,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
-      {isWindowsDesktop ? (
-        <SidebarPrimaryNav
-          localConnected={
-            primaryEnvironmentId ? connectedEnvironmentIds.includes(primaryEnvironmentId) : undefined
-          }
-        />
-      ) : null}
+      <SidebarPrimaryNav
+        localConnected={
+          primaryEnvironmentId ? connectedEnvironmentIds.includes(primaryEnvironmentId) : undefined
+        }
+      />
       <SidebarChromeFooter isElectron={isElectron} />
     </SidebarFolderDrop>
   );

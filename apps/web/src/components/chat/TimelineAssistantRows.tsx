@@ -40,7 +40,6 @@ import { useV2ItemSupport } from "../../state/v2ItemSupport";
 import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { NexusMark } from "../NexusBrand";
 
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
@@ -59,15 +58,6 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
     <>
       <div className="relative min-w-0 py-1">
         <MessageAuthorHeading>NexusCode</MessageAuthorHeading>
-        <div
-          aria-hidden
-          className="mb-2.5 flex items-center gap-2 text-[11px] font-mono tracking-[-0.01em] text-muted-foreground/80 select-none"
-        >
-          <NexusMark className="size-3.5 rounded-[3px] ring-1 ring-border/70" />
-          {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
-          <span>NexusCode</span>
-          <span className="h-px flex-1 bg-border/55" />
-        </div>
         <div
           data-thread-find-text="true"
           ref={readAloudHighlightRoot(readAloudId)}
