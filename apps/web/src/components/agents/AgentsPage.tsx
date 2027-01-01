@@ -15,6 +15,7 @@ import { buildThreadRouteParams } from "~/threadRoutes";
 import { useUiStateStore } from "~/uiStateStore";
 import { ChildThreadApprovals, ThreadApprovalRequest } from "../chat/ChildThreadApprovals";
 import { useProjectLookups } from "../CommandPaletteLookups";
+import { CompareLink } from "../compare/CompareLink";
 import { sidebarProviderEntriesAtom } from "../Sidebar";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import {
@@ -182,13 +183,15 @@ function AgentCard(props: {
           {subtitle}
         </p>
       ) : null}
+      {/* Above the title link, which covers the whole card. */}
+      <CompareLink threadRef={threadRef} className="relative z-10 mt-3" />
       {status === "approval" ? <AgentApprovals thread={thread} threadRef={threadRef} /> : null}
     </li>
   );
 }
 
 /** The thread's own requests, or those of the subagents it is waiting on. */
-function AgentApprovals(props: {
+export function AgentApprovals(props: {
   readonly thread: EnvironmentThreadShell;
   readonly threadRef: ScopedThreadRef;
 }) {

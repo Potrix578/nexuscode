@@ -6,6 +6,14 @@ Choose **New thread** and a project. On web or desktop, Shift-click to use the c
 
 Threads in one checkout share files and a branch. Choose **New worktree** for isolation, or **New thread in this worktree** in the branch toolbar to share one. On web and desktop, Shift-click several models in a new Git thread to give each the same prompt in its own worktree.
 
+### Compare agents
+
+After starting several threads, choose **Compare** in the confirmation, in a participating thread's header, or on its Agents board card. **Compare agents** in the command palette opens the current or most recent comparison on this device. Each card shows the model, a reply preview, changed files and lines, and time worked. Respond to pending approvals in the card.
+
+**View diff** opens the thread's branch changes. **Keep this one** opens that thread and archives the other results. The changes stay in their respective worktrees. Use **Undo** in the sidebar to restore the archived threads.
+
+Open the comparison link on another device connected to the same environment to see the threads you can access there.
+
 Press `Cmd/Ctrl+Enter` to send and open another draft or, from an idle thread, advance to the next thread. Add Shift if that's already your send shortcut.
 
 ### Start without a project

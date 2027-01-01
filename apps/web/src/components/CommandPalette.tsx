@@ -1,4 +1,6 @@
 import { thrownErrorMessage } from "@nexuscode/client-runtime/errors";
+import { comparisonSearch, findComparisonId, useComparisonStore } from "~/comparisonStore";
+import { Columns3Icon } from "lucide-react";
 import { isWindowsDesktop } from "~/lib/windowControlsOverlay";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type MessageResolver } from "../i18n/messages";
@@ -540,6 +542,12 @@ function OpenCommandPaletteDialog(props: {
   const settingsSearchItems = useCommandPaletteSettingsItems(deferredQuery.trim().length > 0);
   const { activeDraftThread, activeThread, defaultProjectRef, handleNewThread } =
     useHandleNewThread();
+  const comparisons = useComparisonStore((state) => state.comparisons);
+  const activeComparisonId = activeThread
+    ? findComparisonId(comparisons, scopeThreadRef(activeThread.environmentId, activeThread.id))
+    : null;
+  const comparisonId = activeComparisonId ?? Object.keys(comparisons)[0];
+  const comparison = comparisonId === undefined ? undefined : comparisons[comparisonId];
   const paletteRouteTarget = useThreadRouteTarget();
   const projects = useProjects();
   const issuesPanelEnvironmentId =
@@ -1993,6 +2001,23 @@ function OpenCommandPaletteDialog(props: {
       await navigate({ to: "/agents" });
     },
   });
+
+  if (comparisonId !== undefined && comparison) {
+    actionItems.push({
+      kind: "action",
+      value: "action:compare",
+      searchTerms: ["compare", "models", "agents", "worktrees"],
+      title: gt`Compare agents`,
+      icon: <Columns3Icon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({
+          to: "/compare/$comparisonId",
+          params: { comparisonId },
+          search: comparisonSearch(comparison),
+        });
+      },
+    });
+  }
 
   if (environments.some((environment) => environment.serverConfig !== null)) {
     actionItems.push({

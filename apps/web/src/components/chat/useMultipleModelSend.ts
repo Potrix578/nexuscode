@@ -16,6 +16,7 @@ import {
   type DraftId,
   useComposerDraftStore,
 } from "../../composerDraftStore";
+import { comparisonSearch, useComparisonStore } from "../../comparisonStore";
 import type { ComposerHandleRef } from "../../composerHandleContext";
 import { releaseDraftAttachments } from "../../lib/attachmentUploadQueue";
 import type { buildMessageContext } from "../../lib/composerContextRecords";
@@ -162,8 +163,10 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
         draftId ? useComposerDraftStore.getState().getDraftSession(draftId)?.group : undefined,
         environmentId,
       );
+      const startedThreadIds: Array<ThreadId | undefined> = targets.map(() => undefined);
       const starts = Promise.all(
-        targets.map(async (target) => {
+        targets.map(async (target, index) => {
+          let startingThreadId: ThreadId | undefined;
           const started = await startFanoutThread({
             retryKey: JSON.stringify([
               routeThreadKey,
@@ -176,6 +179,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
             model: target.selection.model,
             uncertainSubmissions: uncertainSubmissionsRef.current,
             start: (targetThreadId) => {
+              startingThreadId = targetThreadId;
               return startThreadTurn({
                 environmentId,
                 input: {
@@ -224,16 +228,24 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                 params: buildThreadRouteParams(scopeThreadRef(environmentId, threadId)),
               }),
           });
-          if (started) startedCount += 1;
-          else failedSelections.push(target.selection);
+          if (started) {
+            startedCount += 1;
+            startedThreadIds[index] = startingThreadId;
+          } else failedSelections.push(target.selection);
         }),
       );
       sendInFlightRef.current = false;
       resetLocalDispatch();
       releasedComposer = true;
       await starts;
+      const comparedThreadIds = startedThreadIds.filter((id) => id !== undefined);
+      const comparisonId = comparedThreadIds.length > 1 ? comparedThreadIds[0] : undefined;
+      const comparison = { environmentId, title, threadIds: comparedThreadIds, createdAt };
+      if (comparisonId !== undefined) {
+        useComparisonStore.getState().record(comparison);
+      }
       if (startedCount > 0) {
-        toastManager.add(
+        const startedToastId = toastManager.add(
           stackedThreadToast({
             type: "success",
             title: m(
@@ -245,6 +257,21 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                 },
               )}`,
             ),
+            ...(comparisonId === undefined
+              ? {}
+              : {
+                  actionProps: {
+                    children: m(msg("Compare")),
+                    onClick: () => {
+                      toastManager.close(startedToastId);
+                      void navigate({
+                        to: "/compare/$comparisonId",
+                        params: { comparisonId },
+                        search: comparisonSearch(comparison),
+                      });
+                    },
+                  },
+                }),
           }),
         );
       }

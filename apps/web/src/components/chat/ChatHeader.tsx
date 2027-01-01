@@ -51,6 +51,7 @@ import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
+import { CompareLink } from "../compare/CompareLink";
 import { GuestShareIndicator } from "./GuestShareControls";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -337,7 +338,7 @@ export const ChatHeader = memo(function ChatHeader({
               autoFocus
               dir="auto"
               aria-label={gt`Thread title`}
-              className="min-w-0 flex-1 rounded-sm bg-transparent text-[13px] font-semibold text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
+              className="min-w-0 flex-1 rounded-sm bg-transparent text-sm font-semibold text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
               defaultValue={renamingTitle}
               onBlur={(event) => {
                 if (renameCommittedRef.current) return;
@@ -371,7 +372,7 @@ export const ChatHeader = memo(function ChatHeader({
               label={<div dir={textDirection(activeThreadTitle)}>{activeThreadTitle}</div>}
             >
               <h2
-                className="min-w-0 text-[13px] font-semibold tracking-[-0.015em]"
+                className="min-w-0 text-sm font-semibold tracking-tight"
                 dir={textDirection(activeThreadTitle)}
               >
                 <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
@@ -387,7 +388,7 @@ export const ChatHeader = memo(function ChatHeader({
               render={
                 <h2
                   aria-label={activeThreadTitle}
-                  className="min-w-0 text-[13px] font-semibold tracking-[-0.015em]"
+                  className="min-w-0 text-sm font-semibold tracking-tight"
                   dir={textDirection(activeThreadTitle)}
                 />
               }
@@ -421,7 +422,7 @@ export const ChatHeader = memo(function ChatHeader({
                 render={
                   <span
                     data-chat-header-project
-                    className="inline-flex h-5 min-w-0 max-w-full items-center gap-1.5 rounded-md border border-border/70 bg-card/70 px-1.5 font-mono text-[11px] text-muted-foreground"
+                    className="inline-flex h-5 min-w-0 max-w-full items-center gap-1.5 rounded-md border border-border/70 bg-card/70 px-1.5 font-mono text-2xs text-muted-foreground"
                   />
                 }
                 label={activeProjectName}
@@ -436,7 +437,7 @@ export const ChatHeader = memo(function ChatHeader({
                     data-chat-header-project
                     aria-label={gt`New thread in ${{ project: activeProjectName }}`}
                     onClick={onNewThreadInProject}
-                    className="inline-flex h-5 min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-md border border-border/70 bg-card/70 px-1.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-border hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    className="inline-flex h-5 min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-md border border-border/70 bg-card/70 px-1.5 font-mono text-2xs text-muted-foreground transition-colors hover:border-border hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                     data-abandons-rename
                   />
                 }
@@ -489,6 +490,7 @@ export const ChatHeader = memo(function ChatHeader({
           </>
         ) : null}
       </WorkspaceBreadcrumb>
+      {isServerThread ? <CompareLink threadRef={activeThreadRef} /> : null}
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
     </div>
   );
