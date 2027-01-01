@@ -408,6 +408,7 @@ import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
 import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
+import { leaveFocusMode, useFocusMode, useFocusModeStore } from "../focusMode";
 import { ChatHeader } from "./chat/ChatHeader";
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@nexuscode/client-runtime/side-thread";
@@ -422,6 +423,7 @@ import {
   ThreadPanelHeaderControl,
   WorkspaceTitlebarControls,
 } from "./chat/PanelLayoutControls";
+import { FocusModeButton } from "./chat/FocusModeButton";
 import { ProjectSceneControl } from "./chat/ProjectSceneControl";
 import type { ExpandedImagePreview } from "./chat/ExpandedImagePreview";
 import { NoActiveThreadState } from "./NoActiveThreadState";
@@ -650,6 +652,7 @@ export default function ChatView(props: ChatViewProps) {
   // A thread pop-out draws the whole workspace in its own window. It is pinned to its thread:
   // only the main window's chat follows the app's route and takes app-wide actions.
   const poppedOut = !embedded && view !== window;
+  const focusMode = useFocusModeStore((state) => state.active) && !embedded && !poppedOut;
   const panelHostWorktreePath = useQuietThreadShellSelector(
     parentPanel?.hostRef ?? null,
     selectShellWorktreePath,
@@ -2384,7 +2387,7 @@ export default function ChatView(props: ChatViewProps) {
       ? activePreviewMiniPlayer
       : null;
   const canvasPreview = useThreadPreviewCanvasSource(activeThreadRef, shownPreviewMiniPlayer);
-  const detailsCardThread = embedded ? null : activeThreadRef;
+  const detailsCardThread = embedded || focusMode ? null : activeThreadRef;
   const threadPanelInlineOpen = useRightPanelStore((state) =>
     selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, detailsCardThread, "inline"),
   );
@@ -3424,6 +3427,11 @@ export default function ChatView(props: ChatViewProps) {
     }
   });
 
+  useFocusMode({
+    enabled: !embedded && !poppedOut && !backgroundThread,
+    threadRef: activeThreadRef,
+  });
+
   const rightPanelTabsRef = useRef<RightPanelTabsHandle>(null);
   const turnNavigationRef = useRef<TimelineTurnNavigation>(null);
   const closeActiveRightPanelSurfaceStable = useStableCallback(() => {
@@ -3501,6 +3509,8 @@ export default function ChatView(props: ChatViewProps) {
         composerRef.current?.isCaretAtStart() === true &&
         queuedRunsControlRef.current?.editLatest(event.repeat) === true,
       "thread.stop": ({ event }) => {
+        // Escape leaves focus mode first, so leaving never stops the agent.
+        if (event.key === "Escape" && focusMode && leaveFocusMode()) return;
         if (!canInterruptRunningThread) return false;
         // Leave Escape to dictation while it runs.
         if (
@@ -4299,6 +4309,9 @@ export default function ChatView(props: ChatViewProps) {
           view={isDraftHeroState ? "start" : "conversation"}
         />
       )}
+      {embedded || poppedOut ? null : (
+        <FocusModeButton shortcutLabel={shortcutLabelForCommand(keybindings, "focusMode.toggle")} />
+      )}
       <PanelLayoutControls
         {...panelToggleControlProps}
         showThreadPanelControl={windowsWorkbench || !inlineRightPanelOwnsTitleBar}
@@ -4529,6 +4542,7 @@ export default function ChatView(props: ChatViewProps) {
                       <ThreadSyncStatus phase={shownThreadSyncPhase} loadError={threadLoadError} />
                     )
                   }
+                  focusMode={focusMode}
                   listRef={legendListRef}
                   runs={serverProjection?.runs ?? []}
                   latestRun={activeActivityRun}

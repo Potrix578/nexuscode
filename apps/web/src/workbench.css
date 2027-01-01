@@ -423,6 +423,44 @@ html:root:not(.electron-windows)
   padding-inline-end: 8rem;
 }
 
+/* Focus mode leaves the conversation and the composer. useFocusMode sets data-focus-mode and
+   closes the panels; the header stays as an empty strip that still moves the window. */
+html:root[data-focus-mode] {
+  [data-slot="sidebar-wrapper"]:has(> [data-slot="sidebar"][data-side="left"]) {
+    --workspace-frame-inset: 0px;
+
+    /* Hidden rather than removed, so the thread list keeps its scroll position. */
+    > [data-slot="sidebar"] {
+      visibility: hidden;
+
+      [data-slot="sidebar-gap"] {
+        width: 0;
+      }
+    }
+
+    > [data-slot="sidebar-inset"] {
+      margin: 0;
+      border-width: 0;
+      border-radius: 0;
+    }
+  }
+
+  [data-sidebar-control],
+  [data-slot="sidebar-restore-edge"],
+  [data-chat-header-content],
+  [data-windows-workspace-actions],
+  [data-project-scene-control],
+  [data-panel-layout-controls] {
+    display: none;
+  }
+
+  [data-chat-header] {
+    justify-content: flex-end;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
 /* A project's background image. ProjectSceneControl sets data-scene and the --scene-* values.
    The image is covered by the theme's own surface color, so text keeps its contrast in light
    and dark themes. Nothing here animates, so the blur is painted once. */

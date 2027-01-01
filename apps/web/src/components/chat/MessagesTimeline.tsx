@@ -275,6 +275,8 @@ export interface MessagesTimelineHistoryControls {
 }
 
 interface MessagesTimelineProps {
+  /** Shows answers without the steps behind them, whatever the tool call setting. */
+  focusMode?: boolean;
   pendingApprovals?: ReadonlyArray<PendingApproval>;
   heldApprovalRequestIds?: ReadonlySet<string> | undefined;
   respondingRequestIds?: TimelineRowSharedState["respondingRequestIds"];
@@ -423,6 +425,7 @@ export function MessagesTimeline(props: MessagesTimelineProps) {
 }
 
 const ConversationTimeline = memo(function ConversationTimeline({
+  focusMode = false,
   pendingApprovals = EMPTY_PENDING_APPROVALS,
   heldApprovalRequestIds,
   respondingRequestIds = EMPTY_RESPONDING_REQUEST_IDS,
@@ -656,7 +659,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
     }
   }
 
-  const preferredToolCallVisibility = useClientSettings((settings) => settings.toolCallVisibility);
+  const savedToolCallVisibility = useClientSettings((settings) => settings.toolCallVisibility);
+  const preferredToolCallVisibility = focusMode ? "zen" : savedToolCallVisibility;
   // Find shows Zen as `hideAll`, but Zen ignores this toggle either way.
   const foldBackgroundUpdates = useClientSettings(
     (settings) => settings.foldBackgroundUpdates && settings.toolCallVisibility !== "zen",

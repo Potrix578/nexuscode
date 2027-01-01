@@ -14,6 +14,10 @@ On web and desktop, `F6` and `Shift+F6` cycle workspace or Settings areas. Add `
 
 Set **Settings → Chat → Send shortcut** for Enter. Shift+Enter inserts a newline. See [queueing and steering](./composer.md#send-while-the-agent-is-working).
 
+## Focus mode
+
+On web and desktop, `mod+.` or the button in the thread header leaves only the conversation and the composer. The sidebar, header, panels and terminal hide, and replies show without the steps behind them. Approval requests still appear. Press `mod+.` or `Escape` to go back; your panels return as they were. Opening a panel or a file also leaves focus mode.
+
 ## Hardware keyboards on iPad and Android
 
 Mobile lets you change Return behavior. The web and desktop shortcut editor and F6 navigation are unavailable here.
