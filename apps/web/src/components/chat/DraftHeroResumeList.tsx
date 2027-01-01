@@ -33,10 +33,10 @@ export function DraftHeroResumeList() {
 
   return (
     <section aria-labelledby={headingId} className="w-full" data-draft-resume>
-      <h2 id={headingId} className="px-3 pb-2 text-muted-foreground text-xs">
+      <h2 id={headingId} className="px-4 pb-2.5 text-muted-foreground text-xs">
         <T>While you were away</T>
       </h2>
-      <ul className="divide-y divide-border/70 border-border/70 border-t">
+      <ul className="space-y-1">
         {threads.map((thread) => (
           <ResumeRow
             key={scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))}
@@ -75,9 +75,8 @@ function ResumeRow(props: {
       <Link
         to="/$environmentId/$threadId"
         params={buildThreadRouteParams(threadRef)}
-        className="flex h-10 items-center gap-2.5 rounded-md px-3 text-sm outline-none transition-colors duration-150 hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex h-11 items-center gap-2.5 rounded-xl bg-foreground/4 px-4 text-sm outline-none transition-colors duration-150 hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        <ThreadStatusMark status={status} />
         <span className="min-w-0 truncate font-medium" dir={textDirection(thread.title)}>
           {thread.title}
         </span>
@@ -89,7 +88,8 @@ function ResumeRow(props: {
             {projectTitle}
           </span>
         ) : null}
-        <span className="ms-auto shrink-0 text-muted-foreground text-xs tabular-nums">
+        <span className="ms-auto flex shrink-0 items-center gap-2 text-muted-foreground text-xs tabular-nums">
+          <ThreadStatusMark status={status} />
           {topStatus ? (
             <ThreadTopStatusLabel topStatus={topStatus} status={status} thread={thread} />
           ) : (

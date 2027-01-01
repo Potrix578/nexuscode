@@ -8,7 +8,8 @@
   }
 }
 
-/* The main panel is framed over the sidebar's surface. The docked sidebar starts at `md`. */
+/* Pages other than a thread are one panel framed over the sidebar's surface. A thread uses
+   cards instead, below. The docked sidebar starts at `md`. */
 @media (min-width: 48rem) {
   html:root [data-slot="sidebar-wrapper"]:has(> [data-slot="sidebar"][data-side="left"]) {
     --workspace-frame-inset: 0.5rem;
@@ -24,7 +25,7 @@
       }
     }
 
-    > [data-slot="sidebar-inset"] {
+    > [data-slot="sidebar-inset"]:not(:has(> [data-workbench])) {
       height: calc(100dvh - 2 * var(--workspace-frame-inset));
       margin: var(--workspace-frame-inset);
       margin-inline-start: 0;
@@ -33,7 +34,8 @@
       border-radius: var(--workbench-panel-radius);
     }
 
-    > [data-slot="sidebar"][data-state="collapsed"] ~ [data-slot="sidebar-inset"] {
+    > [data-slot="sidebar"][data-state="collapsed"]
+      ~ [data-slot="sidebar-inset"]:not(:has(> [data-workbench])) {
       margin-inline-start: var(--workspace-frame-inset);
     }
   }
@@ -42,24 +44,105 @@
   html.electron [data-slot="sidebar-wrapper"]:has(> [data-slot="sidebar"][data-side="left"]) {
     --workspace-frame-inset: 0px;
 
-    > [data-slot="sidebar-inset"] {
+    > [data-slot="sidebar-inset"]:not(:has(> [data-workbench])) {
       border-width: 0;
       border-inline-start-width: 1px;
       border-start-end-radius: 0;
       border-end-end-radius: 0;
     }
 
-    > [data-slot="sidebar"][data-state="collapsed"] ~ [data-slot="sidebar-inset"] {
+    > [data-slot="sidebar"][data-state="collapsed"]
+      ~ [data-slot="sidebar-inset"]:not(:has(> [data-workbench])) {
       border-inline-start-width: 0;
       border-radius: 0;
     }
+  }
+
+  /* A thread is a set of cards on one canvas: the conversation, the terminal and the right
+     panel. The header sits on the canvas with the window buttons. */
+  html:root [data-slot="sidebar-inset"]:has(> [data-workbench]) {
+    --card-gap: 0.5rem;
+    --card-gap-start: var(--card-gap);
+    /* Windows already leaves a strip beside the app for resizing. */
+    --card-gap-end: calc(var(--card-gap) - var(--desktop-window-right-resize-inset));
+    --card-surface: var(--background);
+    background-color: var(--sidebar);
+    background-image: none;
+
+    > [data-workbench],
+    > [data-workbench] > [data-chat-column] > [data-chat-header] {
+      background-color: transparent;
+      box-shadow: none;
+    }
+
+    /* Level with the sidebar's own header, which the frame moves down in the browser. */
+    > [data-workbench] > [data-chat-column] > [data-chat-header] {
+      margin-block-start: var(--workspace-frame-inset, 0px);
+    }
+
+    > [data-workbench] > [data-chat-column] > [data-chat-card],
+    > [data-workbench] > [data-chat-column] [data-terminal-owner="drawer"],
+    > [data-workbench] > [data-preview-panel-mode="inline"] > :last-child {
+      overflow: clip;
+      border: 1px solid var(--workbench-hairline);
+      border-radius: var(--workbench-card-radius);
+      background-color: var(--card-surface);
+    }
+
+    > [data-workbench] > [data-chat-column] > [data-chat-card],
+    > [data-workbench] > [data-chat-column] [data-terminal-owner="drawer"] {
+      margin-block-end: var(--card-gap);
+      margin-inline: var(--card-gap-start) var(--card-gap-end);
+    }
+
+    > [data-workbench]
+      > [data-chat-column]:has(+ [data-preview-panel-mode="inline"])
+      > [data-chat-card],
+    > [data-workbench]
+      > [data-chat-column]:has(+ [data-preview-panel-mode="inline"])
+      [data-terminal-owner="drawer"] {
+      margin-inline-end: var(--card-gap);
+    }
+
+    > [data-workbench] > [data-chat-column] [data-terminal-owner="drawer"] {
+      background-color: var(--terminal-background, var(--card-surface));
+
+      > :last-child {
+        padding: 0.5rem 0.25rem 0.375rem 0.625rem;
+      }
+    }
+
+    > [data-workbench] > [data-preview-panel-mode="inline"] {
+      --preview-panel-inset: calc(var(--card-gap-end) + 2px);
+      padding-block: var(--card-gap);
+      padding-inline-end: var(--card-gap-end);
+      border-inline-start-width: 0;
+      background-color: transparent;
+
+      &[data-preview-panel-maximized="true"] {
+        padding-inline-start: var(--card-gap-start);
+      }
+    }
+  }
+
+  html:root
+    [data-slot="sidebar"][data-side="left"]:not([data-state="collapsed"])
+    ~ [data-slot="sidebar-inset"]:has(> [data-workbench]) {
+    --card-gap-start: 0px;
   }
 }
 
 html:root {
   --workbench-hairline: color-mix(in srgb, var(--contrast-foreground) 11%, transparent);
   --workbench-focus-line: color-mix(in srgb, var(--contrast-foreground) 28%, transparent);
-  --workbench-panel-radius: 0.625rem;
+  --workbench-panel-radius: 0.75rem;
+  --workbench-card-radius: 1rem;
+  --workbench-composer-shadow: rgb(0 0 0 / 16%);
+  --workbench-motion: 160ms cubic-bezier(0.2, 0, 0, 1);
+
+  &.dark {
+    --workbench-composer-shadow: rgb(0 0 0 / 45%);
+  }
 }
 
 @media (min-width: 40rem) {
@@ -70,9 +153,8 @@ html:root {
       }
 
       [data-sidebar-primary-nav] {
-        padding: 0.375rem 0.625rem;
-        border-block-start: 1px solid var(--workbench-hairline);
-        border-block-end-color: transparent;
+        padding: 0.375rem 0.625rem 0.625rem;
+        border-block-color: transparent;
       }
 
       [data-sidebar-nav-items] {
@@ -81,7 +163,8 @@ html:root {
         gap: 0.125rem;
 
         > button {
-          border-radius: var(--control-radius);
+          border-radius: 999px;
+          transition: background-color var(--workbench-motion);
 
           > span:nth-child(2) {
             position: absolute;
@@ -118,11 +201,12 @@ html:root {
 
       [data-sidebar-new-thread],
       [data-sidebar-thread-search] {
-        border-radius: 0.5rem;
+        border-radius: 999px;
       }
 
       [data-sidebar-row] {
-        border-radius: 0.5rem;
+        border-radius: 0.625rem;
+        transition: background-color var(--workbench-motion);
       }
 
       [data-sidebar-row][aria-current="page"] {
@@ -159,12 +243,12 @@ html:root {
 
     [data-panel-layout-controls] {
       gap: 0.125rem;
-      border-color: var(--workbench-hairline);
-      border-radius: var(--workbench-panel-radius);
-      background-color: var(--card);
+      border-color: transparent;
+      background-color: transparent;
 
       button {
-        border-radius: var(--radius-sm);
+        border-radius: 999px;
+        transition: background-color var(--workbench-motion);
       }
 
       button[aria-pressed="true"] {
@@ -192,12 +276,9 @@ html:root {
     }
 
     [data-user-message-bubble] {
-      border-radius: var(--workbench-panel-radius);
-    }
-
-    [data-user-message-bubble],
-    [data-chat-header] {
-      box-shadow: inset 0 -1px var(--workbench-hairline);
+      border-color: transparent;
+      border-radius: var(--workbench-card-radius);
+      box-shadow: none;
     }
 
     [data-workbench] {
@@ -225,9 +306,9 @@ html:root {
         align-self: flex-end;
         width: fit-content;
         max-width: 83%;
-        padding: 0.625rem 0.875rem;
+        padding: 0.625rem 1rem;
         border: 0;
-        border-radius: 0.75rem 0.75rem 0.25rem 0.75rem;
+        border-radius: 1.25rem 1.25rem 0.375rem 1.25rem;
         background-color: var(--sidebar-row-active);
         box-shadow: none;
         font-weight: 450;
@@ -265,17 +346,30 @@ html:root {
     }
 
     [data-chat-composer-surface]:not([data-chat-composer-mobile-collapsed="true"]) {
-      border-radius: 0.875rem;
+      border-radius: 1.375rem;
       outline: 1px solid var(--workbench-hairline);
       outline-offset: -1px;
+      box-shadow: 0 0.75rem 2rem -1rem var(--workbench-composer-shadow);
+      transition: outline-color var(--workbench-motion);
 
       &:focus-within {
         --workbench-hairline: var(--workbench-focus-line);
       }
     }
 
+    [data-slot="composer-context-strip"] {
+      padding-inline: 0.625rem;
+      border-block-end-color: transparent;
+      background-color: transparent;
+    }
+
+    [data-workbench] .chat-markdown .chat-markdown-codeblock {
+      border-radius: var(--workbench-panel-radius);
+    }
+
     [data-chat-composer-body] {
-      padding-block-start: 0.75rem;
+      padding-block-start: 0.875rem;
+      padding-inline: 1.125rem;
 
       .composer-tiptap[contenteditable] {
         min-height: round(up, calc(1lh + var(--spacing) * 2), 1px);
@@ -283,7 +377,7 @@ html:root {
     }
 
     [data-chat-composer-footer] {
-      padding: 0.125rem 0.625rem 0.625rem;
+      padding: 0.125rem 0.75rem 0.75rem;
     }
 
     [data-chat-composer-footer-controls] {
@@ -294,12 +388,22 @@ html:root {
       order: -1;
     }
 
+    [data-chat-composer-footer] button {
+      border-radius: 999px;
+    }
+
     [data-composer-send] {
-      border-radius: var(--control-radius);
-      height: 1.75rem;
-      width: 1.75rem;
-      min-width: 1.75rem;
+      height: 2rem;
+      width: 2rem;
+      min-width: 2rem;
       padding-inline: 0;
+      transition:
+        background-color var(--workbench-motion),
+        scale var(--workbench-motion);
+    }
+
+    [data-composer-send]:enabled:active {
+      scale: 0.94;
     }
 
     [data-composer-send]:enabled {
@@ -338,6 +442,23 @@ html:root {
       outline: 2px solid var(--ring);
       outline-offset: -2px;
     }
+  }
+}
+
+/* Opening a thread or a new session settles in once. Nothing here repeats. */
+@media (min-width: 40rem) and (prefers-reduced-motion: no-preference) {
+  html:root [data-workbench] {
+    [data-draft-hero] > *,
+    [data-assistant-citation-viewport] {
+      animation: workbench-settle 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+  }
+}
+
+@keyframes workbench-settle {
+  from {
+    opacity: 0;
+    translate: 0 6px;
   }
 }
 
@@ -385,18 +506,7 @@ html.electron-windows {
     }
 
     > [data-preview-panel-mode="inline"] {
-      padding-block-start: var(--workspace-topbar-height);
-      background-color: var(--sidebar);
-
-      &::before {
-        content: "";
-        position: absolute;
-        inset: 0 0 auto;
-        height: var(--workspace-topbar-height);
-        border-block-end: 1px solid var(--workbench-hairline);
-        background-color: var(--background);
-        pointer-events: none;
-      }
+      padding-block-start: var(--workspace-topbar-height) !important;
 
       [data-right-panel-tabbar] {
         height: 2.5rem;
@@ -411,7 +521,6 @@ html.electron-windows {
       gap: 0.625rem;
       padding: 0.875rem;
       border-block-start: 1px solid var(--workbench-hairline);
-      background-color: var(--sidebar);
     }
   }
 }
@@ -438,10 +547,18 @@ html:root[data-focus-mode] {
       }
     }
 
-    > [data-slot="sidebar-inset"] {
-      margin: 0;
-      border-width: 0;
-      border-radius: 0;
+    > [data-slot="sidebar-inset"]:has(> [data-workbench]) {
+      --card-gap: 0px;
+      --card-gap-start: 0px;
+      --card-gap-end: 0px;
+      --card-surface: transparent;
+      background-color: var(--scene-panel, var(--background));
+      box-shadow: var(--desktop-window-right-resize-inset) 0 0 var(--scene-panel, transparent);
+
+      > [data-workbench] > [data-chat-column] > [data-chat-card] {
+        border-width: 0;
+        border-radius: 0;
+      }
     }
   }
 
@@ -513,10 +630,22 @@ html:root[data-scene] [data-slot="sidebar-wrapper"] {
     background-color: color-mix(in srgb, var(--card) 90%, transparent);
   }
 
-  [data-draft-resume] {
-    padding: 0.75rem 0.25rem 0.25rem;
+  [data-draft-resume] li {
     border-radius: var(--workbench-panel-radius);
     background-color: color-mix(in srgb, var(--background) 66%, transparent);
+  }
+
+  /* The image shows between the cards, so they carry the cover instead of the page. */
+  @media (min-width: 48rem) {
+    [data-slot="sidebar-inset"]:has(> [data-workbench]) {
+      --card-surface: var(--scene-panel);
+      background-color: transparent;
+      box-shadow: none;
+
+      > [data-workbench] > [data-preview-panel-mode="inline"] {
+        --card-surface: var(--background);
+      }
+    }
   }
 }
 

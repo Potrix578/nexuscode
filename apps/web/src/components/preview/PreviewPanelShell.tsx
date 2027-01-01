@@ -237,7 +237,9 @@ function PreviewPanelShellFrame(
           )}
           style={
             collapsible && !maximized
-              ? { width: `calc(var(${RESIZABLE_WIDTH_PROPERTY}) - 1px)` }
+              ? {
+                  width: `calc(var(${RESIZABLE_WIDTH_PROPERTY}) - var(--preview-panel-inset, 1px))`,
+                }
               : undefined
           }
         >

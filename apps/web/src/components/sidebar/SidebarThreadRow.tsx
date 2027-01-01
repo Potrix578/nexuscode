@@ -802,7 +802,8 @@ export function resolveThreadStatusPresentation(
                       ? {
                           label: gt({ context: "thread status" })`Done`,
                           icon: "done" as const,
-                          className: "text-success-foreground",
+                          // Green is kept for live work, so a finished thread stays quiet.
+                          className: "text-muted-foreground",
                         }
                       : null;
 }

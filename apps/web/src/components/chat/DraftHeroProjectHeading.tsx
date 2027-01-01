@@ -57,12 +57,14 @@ export function DraftHeroProjectHeading({
           </span>
         </span>
       </span>
-      <h1 className="flex w-full flex-col items-start justify-start gap-2 text-left font-medium text-3xl text-foreground tracking-[-0.03em] sm:text-4xl lg:group-data-[inline=true]/draft-hero:flex-row lg:group-data-[inline=true]/draft-hero:items-baseline">
+      <h1 className="flex w-full flex-col items-start justify-start gap-2 text-left font-medium text-3xl text-foreground tracking-tight sm:items-center sm:justify-center sm:text-center lg:group-data-[inline=true]/draft-hero:flex-row lg:group-data-[inline=true]/draft-hero:items-baseline">
         <span className="max-w-full lg:group-data-[inline=true]/draft-hero:shrink-0 [@media(max-height:28rem)]:sr-only">
           <span className="lg:group-data-[inline=true]/draft-hero:hidden">
             {gt`What should we build?`}
           </span>
-          <span className="hidden lg:group-data-[inline=true]/draft-hero:inline">{buildIn}</span>
+          <span className="hidden text-muted-foreground lg:group-data-[inline=true]/draft-hero:inline">
+            {buildIn}
+          </span>
         </span>
         <span className="flex min-w-0 max-w-full items-baseline justify-center text-base tracking-normal lg:group-data-[inline=true]/draft-hero:text-3xl lg:group-data-[inline=true]/draft-hero:tracking-tight">
           <span className="min-w-0">{children}</span>
