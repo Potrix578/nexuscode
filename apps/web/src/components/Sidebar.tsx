@@ -84,7 +84,7 @@ import {
 } from "@nexuscode/client-runtime/environment";
 import { resolveListedAncestorThreadRef } from "@nexuscode/client-runtime/state/threads";
 
-import { ChevronDownIcon, ListFilterIcon, PlusIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, ListFilterIcon, PinIcon, PlusIcon, XIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -229,6 +229,7 @@ import {
   resolveSidebarReorderableThreadKeys,
   shouldCreateNewThreadInCurrentProject,
   resolveScopedNewThreadProjectRef,
+  resolveThreadLastVisitedAt,
   shouldNavigateAfterThreadPark,
   sidebarListItemId,
   sidebarThreadKeyAtY,
@@ -284,7 +285,8 @@ import {
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
-import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
+import { SidebarThreadHeader, type SidebarViewMode } from "./sidebar/SidebarThreadHeader";
+import { selectAgentsBoard } from "./agents/agentsBoard.logic";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
   composerDraftHasUserContent,
@@ -689,6 +691,7 @@ function useSidebarThreads(input: {
           return {
             group: folder.group,
             collapsed,
+            totalCount: folder.threads.length,
             threads: listsAll
               ? folder.threads
               : [
@@ -1171,6 +1174,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const projectScopeTriggerRef = useRef<HTMLButtonElement>(null);
   const [searchFocused, setSearchFocused] = useState(false);
   const [threadSearchQuery, setThreadSearchQuery] = useState("");
+  const [sidebarViewMode, setSidebarViewMode] = useState<SidebarViewMode>("all");
+  const localLastVisitedAtById = useUiStateStore((store) => store.threadLastVisitedAtById);
   const recentSearches = useSearchQueryHistoryStore((state) => state.queries);
   const [searchHighlight] = useState(createSearchHighlight);
   const isSearchHighlightMoved = useStore(searchHighlight, ({ key }) => key !== null);
@@ -3852,6 +3857,18 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     shortcutLabelForCommand(keybindings, "chat.new") ??
     (canReuseCurrentProject ? shortcutLabelForCommand(keybindings, "chat.newLocal") : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
+  const triageLanes = selectAgentsBoard(threads, {
+    lastVisitedAt: (thread) =>
+      resolveThreadLastVisitedAt(
+        thread.lastVisitedAt,
+        localLastVisitedAtById[scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))],
+      ),
+    isSnoozed: (thread) => effectiveSnoozed(thread, { now: snoozeNow }),
+  });
+  const triageActiveCount =
+    triageLanes.needsYou.length + triageLanes.working.length + triageLanes.review.length;
+  const allOpenThreadCount = pinnedThreads.length + activeThreads.length + workingThreads.length;
+  const isTriageView = sidebarViewMode === "active" && !isSearchingThreads;
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
@@ -3884,6 +3901,18 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           >
             <SidebarThreadHeader
               hasProjects={projects.length > 0 || excludedIds.length > 0}
+              viewFilter={
+                projects.length > 0
+                  ? {
+                      mode: sidebarViewMode,
+                      onChange: setSidebarViewMode,
+                      allCount: allOpenThreadCount,
+                      activeCount: triageActiveCount,
+                      workingCount: triageLanes.working.length,
+                      needsYouCount: triageLanes.needsYou.length,
+                    }
+                  : null
+              }
               projectScope={
                 <SidebarProjectScopeMenu
                   triggerRef={projectScopeTriggerRef}
@@ -4140,6 +4169,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       section: SidebarSection,
                       // The tree row of the project folder this row sits in.
                       folderRow?: string,
+                      variantOverride?: "slim",
                     ) => {
                       const threadKey = scopedThreadKey(
                         scopeThreadRef(thread.environmentId, thread.id),
@@ -4147,15 +4177,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       const isCard =
                         section === "active" || section === "pinned" || section === "working";
                       const outline = outlines.get(threadKey);
-                      const rowVariant = outline
-                        ? "outline"
-                        : folderRow
-                          ? folderRowsMultiline
-                            ? "folder-multiline"
-                            : "folder"
-                          : isCard
-                            ? "card"
-                            : "slim";
+                      const rowVariant =
+                        variantOverride ??
+                        (outline
+                          ? "outline"
+                          : folderRow
+                            ? folderRowsMultiline
+                              ? "folder-multiline"
+                              : "folder"
+                            : isCard
+                              ? "card"
+                              : "slim");
                       return (
                         <MemoSortableThreadRow
                           key={threadKey}
@@ -4262,6 +4294,78 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     };
                     const from =
                       isContextDrag || draggedOutline ? null : (dragState?.activeSection ?? null);
+                    const renderActiveTriageView = () => {
+                      const laneSections = [
+                        {
+                          id: "needsYou",
+                          label: gt({ context: "agents board lane" })`Needs you`,
+                          dotClassName: "bg-warning",
+                          threads: triageLanes.needsYou,
+                        },
+                        {
+                          id: "working",
+                          label: gt({ context: "agents board lane" })`Working`,
+                          dotClassName: "bg-success",
+                          threads: triageLanes.working,
+                        },
+                        {
+                          id: "review",
+                          label: gt({ context: "agents board lane" })`Ready to review`,
+                          dotClassName: "bg-sidebar-foreground/70",
+                          threads: triageLanes.review,
+                        },
+                      ].filter((lane) => lane.threads.length > 0);
+                      if (laneSections.length === 0) {
+                        return (
+                          <li
+                            data-sidebar-triage-empty
+                            className="mt-2 list-none rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] px-3 py-6 text-center"
+                          >
+                            <p className="text-xs font-medium text-sidebar-foreground">
+                              <T>All clear</T>
+                            </p>
+                            <p className="mt-1 text-2xs text-sidebar-muted-foreground">
+                              <T>No threads are working or waiting on you right now.</T>
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setSidebarViewMode("all")}
+                              className="mt-3 inline-flex cursor-pointer items-center rounded-md border border-(--workbench-hairline) bg-sidebar-row-active px-2.5 py-1 text-2xs font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-row-hover"
+                            >
+                              <T>Show all threads</T>
+                            </button>
+                          </li>
+                        );
+                      }
+                      return laneSections.map((lane) => (
+                        <li
+                          key={`triage-lane:${lane.id}`}
+                          data-sidebar-triage-card={lane.id}
+                          className="mt-2 list-none first:mt-0"
+                        >
+                          <div className="mb-1 flex items-center justify-between gap-2 px-2 pt-1">
+                            <span className="inline-flex items-center gap-1.5 text-2xs font-medium text-sidebar-muted-foreground">
+                              <span
+                                aria-hidden
+                                className={cn("size-1.5 rounded-full", lane.dotClassName)}
+                              />
+                              {lane.label}
+                            </span>
+                            <span className="text-2xs tabular-nums text-sidebar-muted-foreground/80">
+                              {lane.threads.length}
+                            </span>
+                          </div>
+                          <ul role="presentation" className="flex flex-col gap-0.5">
+                            {lane.threads.map((thread) =>
+                              renderThreadRow(thread, "active", undefined, "slim"),
+                            )}
+                          </ul>
+                        </li>
+                      ));
+                    };
+                    if (isTriageView) {
+                      return renderActiveTriageView();
+                    }
                     const items: ReactNode[] = [
                       <SidebarDraftBlock
                         key="draft-sessions"
@@ -4375,54 +4479,72 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           const folderRow = sidebarFolderRowId(folder.group.projectKey);
                           const showMore = !folder.collapsed && folder.hiddenThreads.length > 0;
                           items.push(
-                            <SidebarProjectFolderHeader
-                              key={`project-folder:${folder.group.projectKey}`}
-                              group={folder.group}
-                              collapsed={folder.collapsed}
-                              hiddenThreads={folder.hiddenThreads}
-                              onDragProject={manualProjectOrder ? setDraggedProjectKey : undefined}
-                              draggedProject={draggedProject}
-                              onDropProject={dropProject}
-                              onToggle={toggleProjectFolder}
-                              onNewThread={startThreadInProjectFolder}
-                              onContextMenu={handleProjectFolderContextMenu}
-                            />,
-                          );
-                          for (const thread of folder.threads) {
-                            items.push(renderThreadRow(thread, "active", folderRow));
-                          }
-                          if (showMore || folder.canShowLess) {
-                            items.push(
-                              <li
-                                key={`project-folder-more:${folder.group.projectKey}`}
-                                className="list-none"
-                              >
-                                <button
-                                  type="button"
-                                  data-sidebar-row={`${folderRow}:more`}
-                                  data-sidebar-parent={folderRow}
-                                  onClick={() =>
-                                    toggleProjectFolderShowAll(folder.group.projectKey)
+                            <li
+                              key={`project-card:${folder.group.projectKey}`}
+                              data-sidebar-project-card
+                              className="mt-2 list-none first:mt-0"
+                            >
+                              <ul role="presentation" className="flex flex-col gap-0.5">
+                                <SidebarProjectFolderHeader
+                                  group={folder.group}
+                                  collapsed={folder.collapsed}
+                                  hiddenThreads={folder.hiddenThreads}
+                                  totalCount={folder.totalCount}
+                                  inCard
+                                  onDragProject={
+                                    manualProjectOrder ? setDraggedProjectKey : undefined
                                   }
-                                  className={REVEAL_ROW_CLASS_NAME}
-                                >
-                                  <ChevronDownIcon
-                                    aria-hidden
-                                    className={cn("size-3.5 shrink-0", !showMore && "rotate-180")}
-                                  />
-                                  {showMore
-                                    ? gt`${plural(
-                                        { count: folder.hiddenThreads.length },
-                                        {
-                                          one: part`Show ${{ count: folder.hiddenThreads.length }} more`,
-                                          other: part`Show ${{ count: folder.hiddenThreads.length }} more`,
-                                        },
-                                      )}`
-                                    : gt`Show less`}
-                                </button>
-                              </li>,
-                            );
-                          }
+                                  draggedProject={draggedProject}
+                                  onDropProject={dropProject}
+                                  onToggle={toggleProjectFolder}
+                                  onNewThread={startThreadInProjectFolder}
+                                  onContextMenu={handleProjectFolderContextMenu}
+                                />
+                                {folder.threads.length > 0 ? (
+                                  <li className="relative list-none">
+                                    <ul
+                                      role="presentation"
+                                      className="relative flex flex-col gap-0.5 before:pointer-events-none before:absolute before:start-4.25 before:top-1 before:bottom-2 before:w-px before:bg-foreground/[0.07]"
+                                    >
+                                      {folder.threads.map((thread) =>
+                                        renderThreadRow(thread, "active", folderRow),
+                                      )}
+                                    </ul>
+                                  </li>
+                                ) : null}
+                                {showMore || folder.canShowLess ? (
+                                  <li className="list-none">
+                                    <button
+                                      type="button"
+                                      data-sidebar-row={`${folderRow}:more`}
+                                      data-sidebar-parent={folderRow}
+                                      onClick={() =>
+                                        toggleProjectFolderShowAll(folder.group.projectKey)
+                                      }
+                                      className={REVEAL_ROW_CLASS_NAME}
+                                    >
+                                      <ChevronDownIcon
+                                        aria-hidden
+                                        className={cn(
+                                          "size-3.5 shrink-0",
+                                          !showMore && "rotate-180",
+                                        )}
+                                      />
+                                      {showMore
+                                        ? gt`${plural(
+                                            { count: folder.hiddenThreads.length },
+                                            {
+                                              one: part`Show ${{ count: folder.hiddenThreads.length }} more`,
+                                              other: part`Show ${{ count: folder.hiddenThreads.length }} more`,
+                                            },
+                                          )}`
+                                        : gt`Show less`}
+                                    </button>
+                                  </li>
+                                ) : null}
+                              </ul>
+                            </li>,
+                          );
                         }
                         continue;
                       }
@@ -4437,6 +4559,26 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               isDropTarget={dragTargetSection === "pinned"}
                             />,
                           );
+                          if (
+                            from === null &&
+                            pinnedThreads.length > 0 &&
+                            projectFolders !== null
+                          ) {
+                            items.push(
+                              <li
+                                key="pinned-static-header"
+                                className="mt-1 mb-0.5 flex list-none items-center justify-between gap-2 px-2 text-2xs font-medium text-sidebar-muted-foreground"
+                              >
+                                <span className="inline-flex items-center gap-1.5">
+                                  <PinIcon aria-hidden className="size-3" />
+                                  <T>Pinned</T>
+                                </span>
+                                <span className="tabular-nums text-sidebar-muted-foreground/80">
+                                  {pinnedThreads.length}
+                                </span>
+                              </li>,
+                            );
+                          }
                           break;
                         case "pinned-divider":
                           items.push(

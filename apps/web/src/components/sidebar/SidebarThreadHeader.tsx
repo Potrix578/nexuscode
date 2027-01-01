@@ -21,9 +21,21 @@ import {
   type SearchHighlight,
 } from "./SidebarSearchResults";
 
+export type SidebarViewMode = "all" | "active";
+
+export interface SidebarViewFilterProps {
+  readonly mode: SidebarViewMode;
+  readonly onChange: (mode: SidebarViewMode) => void;
+  readonly allCount: number;
+  readonly activeCount: number;
+  readonly workingCount: number;
+  readonly needsYouCount: number;
+}
+
 export interface SidebarThreadHeaderProps {
   hasProjects: boolean;
   projectScope: ReactNode;
+  viewFilter?: SidebarViewFilterProps | null;
   onNewThread: (event: ReactMouseEvent) => void;
   newThreadDisabled: boolean;
   newThreadShortcutLabel: string | null | undefined;
@@ -43,6 +55,7 @@ export interface SidebarThreadHeaderProps {
 export function SidebarThreadHeader({
   hasProjects,
   projectScope,
+  viewFilter,
   onNewThread,
   newThreadDisabled,
   newThreadShortcutLabel,
@@ -64,7 +77,7 @@ export function SidebarThreadHeader({
     : gt`New thread`;
 
   return (
-    <div className="isolate flex flex-col gap-0.5 pt-1.5 pb-1">
+    <div className="isolate flex flex-col gap-1 pt-1.5 pb-1">
       <SharedTooltipTrigger
         render={
           <button
@@ -72,7 +85,7 @@ export function SidebarThreadHeader({
             data-sidebar-new-thread
             disabled={newThreadDisabled}
             onClick={onNewThread}
-            className="flex h-8 not-pointer-fine:h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-sidebar-row-active px-2.5 text-sm font-medium text-sidebar-foreground transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+            className="flex h-8 not-pointer-fine:h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-(--workbench-hairline) bg-sidebar-row-active px-2.5 text-sm font-medium text-sidebar-foreground transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
           />
         }
         label={
@@ -106,7 +119,7 @@ export function SidebarThreadHeader({
       <div className="flex items-center gap-1">
         <div
           data-sidebar-thread-search
-          className="flex h-8 not-pointer-fine:h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-sm text-sidebar-muted-foreground transition-colors duration-150 hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground"
+          className="flex h-8 not-pointer-fine:h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-transparent bg-foreground/[0.03] px-2.5 text-sm text-sidebar-muted-foreground transition-colors duration-150 hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:border-(--workbench-hairline) focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground"
         >
           <SearchIcon className="size-3.5 shrink-0 text-(--sidebar-icon-color)" />
           <SidebarSearchInput
@@ -137,6 +150,55 @@ export function SidebarThreadHeader({
         </div>
         {hasProjects ? <div className="flex shrink-0 items-center">{projectScope}</div> : null}
       </div>
+
+      {viewFilter && !isSearching ? (
+        <div
+          role="group"
+          aria-label={gt`Thread view`}
+          data-sidebar-view-filter
+          className="mt-0.5 grid grid-cols-2 gap-0.5 rounded-lg border border-foreground/[0.06] bg-foreground/[0.025] p-0.5"
+        >
+          <button
+            type="button"
+            aria-pressed={viewFilter.mode === "all"}
+            data-sidebar-view-mode="all"
+            onClick={() => viewFilter.onChange("all")}
+            className={cn(
+              "flex h-6.5 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              viewFilter.mode === "all"
+                ? "bg-sidebar-row-active text-sidebar-foreground"
+                : "text-sidebar-muted-foreground hover:text-sidebar-foreground",
+            )}
+          >
+            <span>{gt`All`}</span>
+            <span className="text-2xs font-normal text-sidebar-muted-foreground tabular-nums">
+              {viewFilter.allCount}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={viewFilter.mode === "active"}
+            data-sidebar-view-mode="active"
+            onClick={() => viewFilter.onChange("active")}
+            className={cn(
+              "flex h-6.5 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              viewFilter.mode === "active"
+                ? "bg-sidebar-row-active text-sidebar-foreground"
+                : "text-sidebar-muted-foreground hover:text-sidebar-foreground",
+            )}
+          >
+            {viewFilter.workingCount > 0 ? (
+              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-success" />
+            ) : viewFilter.needsYouCount > 0 ? (
+              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
+            ) : null}
+            <span>{gt`Active`}</span>
+            <span className="text-2xs font-normal text-sidebar-muted-foreground tabular-nums">
+              {viewFilter.activeCount}
+            </span>
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

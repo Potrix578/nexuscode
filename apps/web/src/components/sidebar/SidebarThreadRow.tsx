@@ -1993,10 +1993,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 multiline
                   ? "flex flex-col justify-center px-2.5 py-1.5"
                   : inFolder
-                    ? "flex h-8 items-center gap-2 px-2.5 not-pointer-fine:h-10"
+                    ? "flex h-8 items-center gap-2 px-2 not-pointer-fine:h-10"
                     : "flex h-9 items-center gap-2.5 px-2.5",
-                // Lines titles up with the folder name, past its icon.
-                outline ? "ps-3" : inFolder && "ps-8 before:hidden",
+                // Aligns folder threads past the project card's tree guide rail.
+                outline ? "ps-3" : inFolder && "ps-6 before:hidden",
               )}
               onClick={handleClick}
               onPointerEnter={intentPrefetch.onPointerEnter}
@@ -2034,7 +2034,37 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               </span>
             )}
             {outline && shows("projectIcon") ? projectFavicon : null}
-            {statusMark ? <ThreadStatusMark status={status} className="-ms-4.5 me-1" /> : null}
+            {statusMark ? (
+              status === "preparing" ||
+              status === "working" ||
+              status === "approval" ||
+              status === "input" ||
+              status === "action" ||
+              status === "request" ? (
+                <span className="inline-flex size-4 shrink-0 items-center justify-center">
+                  <ThreadStatusMark status={status} />
+                </span>
+              ) : (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "pointer-events-none inline-flex size-4 shrink-0 items-center justify-center transition-opacity",
+                    props.isActive ? "opacity-90" : "opacity-60 group-hover/sidebar-row:opacity-90",
+                  )}
+                >
+                  {providerEntry !== null &&
+                  providerEntry.driverKind !== "acp" &&
+                  providerEntry.driverKind !== "devReplay" &&
+                  !(
+                    providerEntry.driverKind === "acpRegistry" && !providerEntry.acpRegistryIconUrl
+                  ) ? (
+                    providerIcon
+                  ) : (
+                    <BotIcon className="size-3.5 text-sidebar-muted-foreground" />
+                  )}
+                </span>
+              )
+            ) : null}
             {draftIndicator}
             {title}
             {outline ? (

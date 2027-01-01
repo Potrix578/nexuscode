@@ -215,11 +215,19 @@ html:root {
 
       [data-sidebar-new-thread],
       [data-sidebar-thread-search] {
-        border-radius: 999px;
+        border-radius: 0.5rem;
+      }
+
+      [data-sidebar-project-card] > ul,
+      [data-sidebar-triage-card] {
+        border-radius: 0.75rem;
+        border: 1px solid color-mix(in srgb, var(--contrast-foreground) 6%, transparent);
+        background-color: color-mix(in srgb, var(--contrast-foreground) 2.2%, transparent);
+        padding: 0.25rem;
       }
 
       [data-sidebar-row] {
-        border-radius: 0.625rem;
+        border-radius: 0.5rem;
         transition: background-color var(--workbench-motion);
       }
 
