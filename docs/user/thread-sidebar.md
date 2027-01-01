@@ -12,7 +12,7 @@ After starting several threads, choose **Compare** in the confirmation, in a par
 
 **View diff** opens the thread's branch changes. **Keep this one** opens that thread and archives the other results. The changes stay in their respective worktrees. Use **Undo** in the sidebar to restore the archived threads.
 
-Open the comparison link on another device connected to the same environment to see the threads you can access there.
+Open the comparison link on another device connected to the same environment to see the threads you can access there. For a shared comparison, open an individual thread to manage it.
 
 Press `Cmd/Ctrl+Enter` to send and open another draft or, from an idle thread, advance to the next thread. Add Shift if that's already your send shortcut.
 

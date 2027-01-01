@@ -16,7 +16,8 @@ import {
   type DraftId,
   useComposerDraftStore,
 } from "../../composerDraftStore";
-import { comparisonSearch, useComparisonStore } from "../../comparisonStore";
+import { comparisonSearch } from "@nexuscode/client-runtime/comparisons";
+import { comparisonStore } from "../../comparisonStore";
 import type { ComposerHandleRef } from "../../composerHandleContext";
 import { releaseDraftAttachments } from "../../lib/attachmentUploadQueue";
 import type { buildMessageContext } from "../../lib/composerContextRecords";
@@ -242,7 +243,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
       const comparisonId = comparedThreadIds.length > 1 ? comparedThreadIds[0] : undefined;
       const comparison = { environmentId, title, threadIds: comparedThreadIds, createdAt };
       if (comparisonId !== undefined) {
-        useComparisonStore.getState().record(comparison);
+        await comparisonStore.record(comparison);
       }
       if (startedCount > 0) {
         const startedToastId = toastManager.add(

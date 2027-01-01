@@ -1,7 +1,7 @@
+import { readComparisonSearch } from "@nexuscode/client-runtime/comparisons";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ComparePage } from "../components/compare/ComparePage";
-import { readComparisonSearch } from "../comparisonStore";
 
 export const Route = createFileRoute("/_chat/compare/$comparisonId")({
   validateSearch: readComparisonSearch,

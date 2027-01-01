@@ -158,7 +158,7 @@ export function ProjectSceneControl(props: {
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp,image/gif"
           hidden
           onChange={(event) => {
             const input = event.currentTarget;
@@ -178,7 +178,10 @@ export function ProjectSceneControl(props: {
         </Button>
         {imageError ? (
           <p role="alert" className="mt-2 text-destructive text-xs">
-            <T>That image could not be used. Try a JPEG, PNG or WebP.</T>
+            <T>
+              That image could not be used. Try a JPEG, PNG, WebP or GIF under 32 MB and 32
+              megapixels.
+            </T>
           </p>
         ) : null}
         {current.scene === "none" ? null : (

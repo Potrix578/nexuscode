@@ -1,3 +1,7 @@
+import {
+  IMAGE_DIMENSIONS_HEADER_BYTES,
+  readImageDimensions,
+} from "@nexuscode/shared/imageDimensions";
 import { useSyncExternalStore } from "react";
 
 import { createCanvas, encodeCanvasOnThisThread, readImageColorSpace } from "./lib/imageCanvas";
@@ -6,6 +10,9 @@ import { randomUUID } from "./lib/utils";
 const DATABASE_NAME = "nexuscode:project-scenes";
 const STORE_NAME = "images";
 const MAX_EDGE = 2560;
+const MAX_SOURCE_BYTES = 32 * 1024 * 1024;
+const MAX_SOURCE_EDGE = 16_384;
+const MAX_SOURCE_PIXELS = 32_000_000;
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -37,6 +44,18 @@ async function withStore<A>(
 
 /** Redraws the image no larger than a window needs, which also drops its metadata. */
 async function prepareImage(file: Blob): Promise<Blob> {
+  // The compressed size alone says little about the memory a decoded image needs.
+  if (file.size > MAX_SOURCE_BYTES) throw new Error("Project background file is too large.");
+  const source = readImageDimensions(
+    new Uint8Array(await file.slice(0, IMAGE_DIMENSIONS_HEADER_BYTES).arrayBuffer()),
+  );
+  if (source === null) throw new Error("Could not read the project background dimensions.");
+  if (
+    Math.max(source.width, source.height) > MAX_SOURCE_EDGE ||
+    source.width * source.height > MAX_SOURCE_PIXELS
+  ) {
+    throw new Error("Project background dimensions are too large.");
+  }
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   try {
     const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));

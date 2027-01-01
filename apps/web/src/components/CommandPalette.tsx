@@ -1,5 +1,6 @@
 import { thrownErrorMessage } from "@nexuscode/client-runtime/errors";
-import { comparisonSearch, findComparisonId, useComparisonStore } from "~/comparisonStore";
+import { comparisonSearch, findThreadComparison } from "@nexuscode/client-runtime/comparisons";
+import { useComparisons } from "~/comparisonStore";
 import { Columns3Icon } from "lucide-react";
 import { isWindowsDesktop } from "~/lib/windowControlsOverlay";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
@@ -542,12 +543,12 @@ function OpenCommandPaletteDialog(props: {
   const settingsSearchItems = useCommandPaletteSettingsItems(deferredQuery.trim().length > 0);
   const { activeDraftThread, activeThread, defaultProjectRef, handleNewThread } =
     useHandleNewThread();
-  const comparisons = useComparisonStore((state) => state.comparisons);
-  const activeComparisonId = activeThread
-    ? findComparisonId(comparisons, scopeThreadRef(activeThread.environmentId, activeThread.id))
-    : null;
-  const comparisonId = activeComparisonId ?? Object.keys(comparisons)[0];
-  const comparison = comparisonId === undefined ? undefined : comparisons[comparisonId];
+  const comparisons = useComparisons();
+  const activeComparison = activeThread
+    ? findThreadComparison(comparisons, scopeThreadRef(activeThread.environmentId, activeThread.id))
+    : undefined;
+  const comparison = activeComparison ?? comparisons[0];
+  const comparisonId = comparison?.threadIds[0];
   const paletteRouteTarget = useThreadRouteTarget();
   const projects = useProjects();
   const issuesPanelEnvironmentId =

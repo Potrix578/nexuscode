@@ -1,19 +1,16 @@
+import {
+  comparisonSearch,
+  readComparisonSearch,
+  resolveComparison,
+  type Comparison,
+} from "@nexuscode/client-runtime/comparisons";
 import type { ThreadStructure } from "@nexuscode/client-runtime/state/models";
 import type { EnvironmentThreadShell } from "@nexuscode/client-runtime/state/shell";
 import type { ThreadCheckpointSummary } from "@nexuscode/client-runtime/state/thread-checkpoints";
 import { EnvironmentId, ThreadId } from "@nexuscode/contracts/baseSchemas";
 import * as DateTime from "effect/DateTime";
-import { beforeEach, expect, it } from "vite-plus/test";
-
+import { expect, it } from "vite-plus/test";
 import {
-  comparisonSearch,
-  findComparisonId,
-  readComparisonSearch,
-  useComparisonStore,
-  type Comparison,
-} from "../../comparisonStore";
-import {
-  comparisonMembers,
   finishedRunMs,
   replyPreviewBlocks,
   resolveComparisonChanges,
@@ -55,41 +52,17 @@ function turn(
   } as ThreadCheckpointSummary;
 }
 
-beforeEach(() => {
-  useComparisonStore.setState({ comparisons: {} });
-});
-
 it("opens a shared comparison without requiring a local record", () => {
   const shared = readComparisonSearch({ ...comparisonSearch(comparison(["one", "two"])) });
   expect(
-    selectComparisonThreads(comparisonMembers("one", undefined, shared), [
+    selectComparisonThreads(resolveComparison([], "one", shared)?.members, [
       shell("two"),
       shell("one"),
     ]).map(({ id }) => id),
   ).toEqual(["one", "two"]);
-  expect(comparisonMembers("two", undefined, shared)).toBeUndefined();
+  expect(resolveComparison([], "two", shared)).toBeUndefined();
   expect(readComparisonSearch({ environment: " ", threads: ["one", "two"] })).toEqual({});
   expect(readComparisonSearch({ environment: "env-a", threads: ["one", "one"] })).toEqual({});
-});
-
-it("finds the comparison of any thread in the send, on its own environment", () => {
-  useComparisonStore.getState().record(comparison(["one", "two"]));
-  const { comparisons } = useComparisonStore.getState();
-  const threadId = ThreadId.make("two");
-  expect(findComparisonId(comparisons, { environmentId, threadId })).toBe("one");
-  expect(
-    findComparisonId(comparisons, { environmentId: EnvironmentId.make("env-b"), threadId }),
-  ).toBeNull();
-});
-
-it("records nothing for a single thread and keeps the newest comparisons", () => {
-  const { record } = useComparisonStore.getState();
-  record(comparison(["alone"]));
-  expect(useComparisonStore.getState().comparisons).toEqual({});
-  for (let index = 0; index < 51; index += 1) record(comparison([`a${index}`, `b${index}`], index));
-  const ids = Object.keys(useComparisonStore.getState().comparisons);
-  expect(ids).toHaveLength(50);
-  expect(ids).not.toContain("a0");
 });
 
 it("lists the threads in the order their models were selected, without archived ones", () => {

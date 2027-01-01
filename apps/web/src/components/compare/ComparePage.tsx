@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { resolveComparison, type ComparisonSearch } from "@nexuscode/client-runtime/comparisons";
 import { scopedThreadKey, scopeThreadRef } from "@nexuscode/client-runtime/environment";
 import { thrownErrorMessage } from "@nexuscode/client-runtime/errors";
 import { threadRuntimeCanArchive } from "@nexuscode/client-runtime/state/models";
@@ -16,7 +17,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 import { useRef, useState, type ReactNode } from "react";
 
-import { useComparisonStore, type ComparisonSearch } from "~/comparisonStore";
+import { useComparisons } from "~/comparisonStore";
 import { useDiffPanelStore } from "~/diffPanelStore";
 import { isElectron } from "~/env";
 import { useThreadActions } from "~/hooks/useThreadActions";
@@ -44,7 +45,6 @@ import { SidebarInset } from "../ui/sidebar";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import {
-  comparisonMembers,
   finishedRunMs,
   latestReplyItemId,
   replyPreviewBlocks,
@@ -67,16 +67,15 @@ export function ComparePage({
   readonly comparisonId: string;
   readonly membership: ComparisonSearch;
 }) {
-  const comparison = useComparisonStore((state) =>
-    Object.hasOwn(state.comparisons, comparisonId) ? state.comparisons[comparisonId] : undefined,
-  );
-  const members = comparisonMembers(comparisonId, comparison, membership);
-  const threads = selectComparisonThreads(members, useVisibleThreadShells());
+  const resolved = resolveComparison(useComparisons(), comparisonId, membership);
+  const comparison = resolved?.saved;
+  const canAct = comparison !== undefined;
+  const threads = selectComparisonThreads(resolved?.members, useVisibleThreadShells());
   const { projectByKey } = useProjectLookups();
   const [first] = threads;
   const projectTitle =
     first && projectByKey.get(`${first.environmentId}:${first.projectId}`)?.title;
-  const { keep, keeping } = useKeepThread(threads);
+  const { keep, keeping } = useKeepThread(canAct ? threads : []);
 
   return (
     <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none">
@@ -118,7 +117,11 @@ export function ComparePage({
               <h1 className="text-balance font-medium text-lg" dir="auto">
                 {comparison?.title ?? first?.title}
               </h1>
-              {threads.length > 1 ? (
+              {!canAct ? (
+                <p className="mt-1 text-muted-foreground text-sm">
+                  <T>Shared comparison. Open a thread to act on it.</T>
+                </p>
+              ) : threads.length > 1 ? (
                 <p className="mt-1 text-muted-foreground text-sm">
                   <T>
                     Keeping one archives the others. Its changes stay on its own branch, and nothing
@@ -138,7 +141,8 @@ export function ComparePage({
                         (other) => other === thread || threadRuntimeCanArchive(other.runtime),
                       )
                     }
-                    showKeep={threads.length > 1}
+                    showKeep={canAct && threads.length > 1}
+                    showApprovals={canAct}
                     onKeep={() => void keep(thread)}
                   />
                 ))}
@@ -161,7 +165,7 @@ function useKeepThread(threads: ReadonlyArray<EnvironmentThreadShell>) {
   const inFlight = useRef(false);
 
   const keep = async (kept: EnvironmentThreadShell) => {
-    if (inFlight.current) return;
+    if (inFlight.current || !threads.includes(kept)) return;
     inFlight.current = true;
     setKeeping(true);
     try {
@@ -199,6 +203,7 @@ function CompareCard(props: {
   readonly thread: EnvironmentThreadShell;
   readonly canKeep: boolean;
   readonly showKeep: boolean;
+  readonly showApprovals: boolean;
   readonly onKeep: () => void;
 }) {
   const { thread } = props;
@@ -258,7 +263,7 @@ function CompareCard(props: {
         </p>
       ) : null}
       <div className="mt-3 min-h-20 flex-1 text-sm">
-        {status === "approval" ? (
+        {status === "approval" && props.showApprovals ? (
           <AgentApprovals thread={thread} threadRef={threadRef} />
         ) : isRunning ? (
           <p className="text-muted-foreground">

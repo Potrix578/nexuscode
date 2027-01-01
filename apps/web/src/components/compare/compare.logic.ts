@@ -1,3 +1,4 @@
+import type { ComparisonMembers } from "@nexuscode/client-runtime/comparisons";
 import type {
   ThreadStructure,
   ThreadStructureVisibleTurnItem,
@@ -6,22 +7,6 @@ import type { EnvironmentThreadShell } from "@nexuscode/client-runtime/state/she
 import type { ThreadCheckpointSummary } from "@nexuscode/client-runtime/state/thread-checkpoints";
 import { turnChanges } from "@nexuscode/client-runtime/state/thread-repositories";
 import * as DateTime from "effect/DateTime";
-
-import type { Comparison, ComparisonSearch } from "../../comparisonStore";
-
-type ComparisonMembers = Pick<Comparison, "environmentId" | "threadIds">;
-
-export function comparisonMembers(
-  comparisonId: string,
-  comparison: Comparison | undefined,
-  search: ComparisonSearch,
-): ComparisonMembers | undefined {
-  if (comparison) return comparison;
-  if (search.environment && search.threads?.[0] === comparisonId) {
-    return { environmentId: search.environment, threadIds: search.threads };
-  }
-  return undefined;
-}
 
 export interface ComparisonChanges {
   readonly files: number;
