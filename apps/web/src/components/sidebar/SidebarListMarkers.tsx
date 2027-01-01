@@ -141,7 +141,7 @@ export function SidebarSectionHeader(props: {
         tone={props.isDropTarget ? "accent" : props.dragging ? "emphasized" : "muted"}
         data-testid={props.count > 0 ? `sidebar-${shelf}-shelf-toggle` : undefined}
         accessory={
-          <span className="rounded bg-card px-1.5 py-0.5 font-mono text-[10px] font-normal tabular-nums text-muted-foreground">
+          <span className="font-normal tabular-nums text-sidebar-muted-foreground">
             {props.count}
           </span>
         }

@@ -66,7 +66,7 @@ html:root {
   html:root {
     [data-app-sidebar] {
       [data-sidebar-chrome-header] {
-        border-color: var(--workbench-hairline);
+        border-color: transparent;
       }
 
       [data-sidebar-primary-nav] {
@@ -108,42 +108,25 @@ html:root {
         }
       }
 
-      [data-sidebar-new-thread] {
-        border-color: var(--workbench-hairline);
-        border-radius: var(--workbench-panel-radius);
-        background-color: var(--sidebar-control-surface);
-        font-weight: 600;
-
-        &:enabled:hover {
-          background-color: var(--contrast-sidebar-row-active);
-        }
+      [data-sidebar-new-thread]:enabled:hover {
+        background-color: color-mix(
+          in srgb,
+          var(--contrast-foreground) 7%,
+          var(--contrast-sidebar-row-active)
+        );
       }
 
+      [data-sidebar-new-thread],
       [data-sidebar-thread-search] {
-        background-color: transparent;
-        border-radius: var(--control-radius);
-
-        &:focus-within {
-          border-color: var(--workbench-focus-line);
-        }
+        border-radius: 0.5rem;
       }
 
-      [data-sidebar-thread-list-label] {
-        color: var(--contrast-sidebar-muted-foreground);
-        font-family: var(--font-sans);
-        font-weight: 570;
-        letter-spacing: 0;
-        text-transform: none;
-      }
-
-      [data-project-folder] > span {
-        font-weight: 600;
-        letter-spacing: -0.01em;
+      [data-sidebar-row] {
+        border-radius: 0.5rem;
       }
 
       [data-sidebar-row][aria-current="page"] {
         background-color: var(--contrast-sidebar-row-active);
-        border-radius: var(--workbench-panel-radius);
       }
     }
 

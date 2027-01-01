@@ -426,7 +426,7 @@ const EMPTY_THREADS: readonly EnvironmentThreadShell[] = [];
 const EMPTY_DRAFT_IDS: readonly DraftId[] = [];
 
 const REVEAL_ROW_CLASS_NAME =
-  "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground aria-disabled:cursor-default";
+  "flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 text-left text-xs text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground aria-disabled:cursor-default";
 const SETTLED_SHELF_EXPANDED_KEY = "t3code:sidebar:settled-expanded";
 const SNOOZED_SHELF_EXPANDED_KEY = "t3code:sidebar:snoozed-expanded";
 const WORKING_SHELF_EXPANDED_KEY = "t3code:sidebar:working-expanded";
@@ -3884,7 +3884,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           >
             <SidebarThreadHeader
               hasProjects={projects.length > 0 || excludedIds.length > 0}
-              showProjectFolders={boringSidebarEnabled}
               projectScope={
                 <SidebarProjectScopeMenu
                   triggerRef={projectScopeTriggerRef}
@@ -4409,7 +4408,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 >
                                   <ChevronDownIcon
                                     aria-hidden
-                                    className={cn("size-4 shrink-0", !showMore && "rotate-180")}
+                                    className={cn("size-3.5 shrink-0", !showMore && "rotate-180")}
                                   />
                                   {showMore
                                     ? gt`${plural(
@@ -4499,6 +4498,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           );
                           break;
                         case "settled-header":
+                          // Between folders nothing drops here, so an empty shelf has no use.
+                          if (projectFolders !== null && settledCount === 0) break;
                           items.push(
                             <SidebarSectionHeader
                               key="settled-shelf-header"
@@ -4556,7 +4557,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         className={REVEAL_ROW_CLASS_NAME}
                       >
                         {/* Plus means "add", so revealing more uses a chevron. */}
-                        <ChevronDownIcon aria-hidden className="size-4 shrink-0" />
+                        <ChevronDownIcon aria-hidden className="size-3.5 shrink-0" />
                         {olderSettledShelf.loading
                           ? gt`Loading`
                           : olderSettledFailed

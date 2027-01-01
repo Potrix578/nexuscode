@@ -22,7 +22,6 @@ import {
 
 export interface SidebarThreadHeaderProps {
   hasProjects: boolean;
-  showProjectFolders?: boolean;
   projectScope: ReactNode;
   onNewThread: (event: ReactMouseEvent) => void;
   newThreadDisabled: boolean;
@@ -42,7 +41,6 @@ export interface SidebarThreadHeaderProps {
 
 export function SidebarThreadHeader({
   hasProjects,
-  showProjectFolders,
   projectScope,
   onNewThread,
   newThreadDisabled,
@@ -65,7 +63,7 @@ export function SidebarThreadHeader({
     : gt`New thread`;
 
   return (
-    <div className="isolate flex flex-col gap-2 pt-2.5">
+    <div className="isolate flex flex-col gap-0.5 pt-1.5 pb-1">
       <SharedTooltipTrigger
         render={
           <button
@@ -73,7 +71,7 @@ export function SidebarThreadHeader({
             data-sidebar-new-thread
             disabled={newThreadDisabled}
             onClick={onNewThread}
-            className="flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-border bg-card/85 px-2.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+            className="flex h-8 not-pointer-fine:h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-sidebar-row-active px-2.5 text-sm font-medium text-sidebar-foreground transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
           />
         }
         label={
@@ -92,11 +90,11 @@ export function SidebarThreadHeader({
         }
       >
         <span className="inline-flex min-w-0 items-center gap-2">
-          <PlusIcon className="size-3.5 shrink-0 text-muted-foreground" />
+          <PlusIcon className="size-3.5 shrink-0" />
           <span className="truncate">{gt`New thread`}</span>
         </span>
         {newThreadShortcutLabel ? (
-          <span className="shrink-0 font-mono text-3xs text-muted-foreground/80">
+          <span className="shrink-0 text-2xs text-sidebar-muted-foreground">
             {newThreadShortcutLabel}
           </span>
         ) : null}
@@ -105,7 +103,7 @@ export function SidebarThreadHeader({
       <div className="flex items-center gap-1">
         <div
           data-sidebar-thread-search
-          className="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-transparent bg-background/60 px-2 text-xs text-sidebar-muted-foreground transition-colors duration-150 hover:border-sidebar-border hover:text-sidebar-foreground focus-within:border-border focus-within:text-sidebar-foreground"
+          className="flex h-8 not-pointer-fine:h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-sm text-sidebar-muted-foreground transition-colors duration-150 hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground"
         >
           <SearchIcon className="size-3.5 shrink-0 text-(--sidebar-icon-color)" />
           <SidebarSearchInput
@@ -135,15 +133,6 @@ export function SidebarThreadHeader({
           ) : null}
         </div>
         {hasProjects ? <div className="flex shrink-0 items-center">{projectScope}</div> : null}
-      </div>
-
-      <div className="flex items-center justify-between px-2.5 pt-0.5">
-        <span
-          data-sidebar-thread-list-label
-          className="font-mono text-3xs uppercase tracking-wider text-sidebar-muted-foreground/65"
-        >
-          {showProjectFolders ? gt`Projects` : gt`Threads`}
-        </span>
       </div>
     </div>
   );
