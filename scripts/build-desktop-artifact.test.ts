@@ -337,6 +337,33 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         undefined,
         undefined,
       );
+      const windowsRelease = yield* createBuildConfig(
+        "win",
+        "nsis",
+        "0.0.33",
+        false,
+        false,
+        undefined,
+        undefined,
+      );
+      const windowsPreview = yield* createBuildConfig(
+        "win",
+        "nsis",
+        "0.0.33-pr.8182.1",
+        false,
+        false,
+        undefined,
+        undefined,
+      );
+      const windowsNightly = yield* createBuildConfig(
+        "win",
+        "nsis",
+        "0.0.38-nightly.20261026.3740",
+        false,
+        false,
+        undefined,
+        undefined,
+      );
 
       const previewChannel = yield* createBuildConfig(
         "mac",
@@ -349,19 +376,30 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       );
 
       assert.isNull(preview.publish);
+      assert.isNull(windowsPreview.publish);
       assert.isNull(previewChannel.publish);
       assert.deepStrictEqual(release.publish, [
         {
           provider: "github",
-          owner: "pingdotgg",
-          repo: "t3code",
+          owner: "Potrix578",
+          repo: "nexuscode",
           releaseType: "release",
+        },
+      ]);
+      assert.deepStrictEqual(windowsRelease.publish, release.publish);
+      assert.deepStrictEqual(windowsNightly.publish, [
+        {
+          provider: "github",
+          owner: "Potrix578",
+          repo: "nexuscode",
+          releaseType: "prerelease",
+          channel: "nightly",
         },
       ]);
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "nexuscode/nexuscode" } }),
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "Potrix578/nexuscode" } }),
         ),
       ),
     ),
@@ -411,7 +449,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "nexuscode/nexuscode" } }),
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "Potrix578/nexuscode" } }),
         ),
       ),
     ),
@@ -1075,7 +1113,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     );
     assert.match(
       entitlements,
-      /<key>keychain-access-groups<\/key>\s*<array>\s*<string>ABC1234567\.com\.t3tools\.t3code\.webauthn<\/string>\s*<\/array>/u,
+      /<key>keychain-access-groups<\/key>\s*<array>\s*<string>ABC1234567\.com\.nexuscode\.app\.webauthn<\/string>\s*<\/array>/u,
     );
     assert.match(
       entitlements,
