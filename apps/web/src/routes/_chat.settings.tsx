@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { RotateCcwIcon } from "lucide-react";
 import { Button } from "../components/ui/button";
+import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
 import { useSettingsRestore } from "../components/settings/SettingsPanels";
 
 import { AppRouteModal, AppRouteModalClose } from "../components/AppRouteModal";
@@ -33,19 +34,27 @@ import {
 } from "../components/settings/settingsSearch";
 
 function RestoreDeviceDefaultsButton({ onRestored }: { onRestored: () => void }) {
+  const gt = useGT();
   const { changedSettingLabels, restoreDefaults } = useSettingsRestore(onRestored);
   return (
-    <Button
-      size="xs"
-      variant="ghost"
-      disabled={changedSettingLabels.length === 0}
-      onClick={() => void restoreDefaults()}
+    <SharedTooltipTrigger
+      side="bottom"
+      label={<T>Restore device defaults</T>}
+      render={
+        <Button
+          size="xs"
+          variant="ghost"
+          aria-label={gt`Restore device defaults`}
+          disabled={changedSettingLabels.length === 0}
+          onClick={() => void restoreDefaults()}
+        />
+      }
     >
       <RotateCcwIcon className="size-3.5" />
-      <span className="max-sm:sr-only">
+      <span className="max-xl:sr-only">
         <T>Restore device defaults</T>
       </span>
-    </Button>
+    </SharedTooltipTrigger>
   );
 }
 
@@ -173,8 +182,8 @@ function SettingsContentLayout() {
           pathname={navPathname}
           headerLeading={
             <div className="flex shrink-0 items-center gap-2">
-              <NexusMark className="size-4.5 shrink-0 rounded-[4px]" />
-              <span className="text-[13px] font-semibold tracking-[-0.015em] text-foreground">
+              <NexusMark className="size-4.5 shrink-0 rounded-sm" />
+              <span className="text-sm font-semibold tracking-tight text-foreground">
                 <T>Settings</T>
               </span>
             </div>

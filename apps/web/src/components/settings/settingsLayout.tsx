@@ -255,10 +255,10 @@ export function SettingsSection({
       ) : (
         <div
           data-settings-scroll-target
-          className="flex min-h-7 flex-wrap items-start justify-between gap-x-4 gap-y-1 px-3 sm:px-4"
+          className="flex min-h-6 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1"
         >
-          <div className="flex min-w-0 items-center gap-1">
-            <h2 className="flex min-h-7 items-center gap-2 text-base font-semibold text-foreground">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h2 className="flex min-h-6 items-center gap-2 text-sm font-semibold tracking-tight text-foreground/90">
               {icon}
               <span dir={typeof title === "string" ? textDirection(title) : undefined}>
                 {title}
@@ -513,8 +513,8 @@ export function SettingsRow({
       tabIndex={rowProps.tabIndex ?? -1}
       data-slot="settings-row"
       className={cn(
-        "group/settings-row @container/settings-row rounded-xl px-3 sm:px-4 aria-disabled:opacity-64 aria-disabled:[&_*]:text-muted-foreground",
-        children ? "pt-3 pb-1" : "py-3",
+        "group/settings-row @container/settings-row rounded-xl px-3.5 transition-colors duration-150 hover:bg-foreground/[0.02] sm:px-4 aria-disabled:opacity-64 aria-disabled:[&_*]:text-muted-foreground",
+        children ? "pt-3.5 pb-1.5" : "py-3.5",
         className,
       )}
     >

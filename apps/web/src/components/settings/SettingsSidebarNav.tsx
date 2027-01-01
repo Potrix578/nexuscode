@@ -322,14 +322,18 @@ export function SettingsSidebarNav({
       }}
       className="relative z-20 flex shrink-0 flex-col bg-sidebar text-sidebar-foreground"
     >
-      {/* Tier 1: Top bar with title, primary category tabs, search command, and close */}
-      <div data-settings-topbar className="flex h-12 items-center gap-3 border-b border-border px-4">
+      {/* Tier 1: Clean Pure Graphite topbar with title, category switcher, search, and actions */}
+      <div
+        data-settings-topbar
+        className="flex h-12 shrink-0 items-center gap-3 border-b border-border/70 px-4"
+      >
         {headerLeading ? <div className="shrink-0">{headerLeading}</div> : null}
 
         <div
           role="tablist"
           aria-label={gt`Settings categories`}
-          className="hidden h-full items-stretch gap-1 overflow-x-auto ps-3 md:flex"
+          data-settings-categories
+          className="hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-lg border border-foreground/[0.06] bg-foreground/[0.025] p-0.5 md:flex"
         >
           {navGroups.map((group) => {
             const isGroupActive = group === activeGroup;
@@ -346,10 +350,10 @@ export function SettingsSidebarNav({
                   if (!isGroupActive) handleSectionClick(firstPath);
                 }}
                 className={cn(
-                  "relative inline-flex h-full shrink-0 cursor-pointer items-center px-2.5 text-[13px] transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  "inline-flex h-7 shrink-0 cursor-pointer items-center rounded-md px-2.5 text-xs transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                   isGroupActive
-                    ? "font-medium text-foreground after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-foreground"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? "bg-foreground/[0.09] font-medium text-foreground shadow-xs"
+                    : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground",
                 )}
               >
                 {m(group.heading)}
@@ -358,7 +362,7 @@ export function SettingsSidebarNav({
           })}
         </div>
 
-        <div className="relative ms-auto flex min-w-0 items-center gap-2">
+        <div className="relative ms-auto flex min-w-0 shrink-0 items-center gap-2">
           {mcpIssues.length > 0 ? (
             <button
               type="button"
@@ -371,15 +375,15 @@ export function SettingsSidebarNav({
                   replace: true,
                 });
               }}
-              className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-warning/35 bg-warning/10 px-2 text-xs font-medium text-warning transition-colors hover:bg-warning/15"
+              className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-warning/30 bg-warning/10 px-2 text-xs font-medium text-warning transition-colors hover:bg-warning/15"
             >
               <CircleAlertIcon className="size-3.5 shrink-0" />
               <span className="max-sm:hidden">MCP</span>
             </button>
           ) : null}
 
-          <div className="relative w-44 sm:w-56">
-            <div className="flex h-7 items-center gap-1.5 rounded-md border border-border/80 bg-background/75 px-2 text-xs text-muted-foreground transition-colors duration-150 hover:border-border hover:text-foreground focus-within:border-foreground/30 focus-within:text-foreground">
+          <div className="relative w-40 sm:w-48 lg:w-56">
+            <div className="flex h-7 items-center gap-1.5 rounded-lg border border-foreground/[0.07] bg-foreground/[0.03] px-2.5 text-xs text-muted-foreground transition-colors duration-150 hover:border-foreground/[0.12] hover:text-foreground focus-within:border-foreground/25 focus-within:bg-foreground/[0.045] focus-within:text-foreground">
               <SearchIcon className="size-3.5 shrink-0 opacity-75" />
               <SidebarInput
                 ref={searchInputRef}
@@ -402,7 +406,7 @@ export function SettingsSidebarNav({
                     ? `settings-search-result-${results[activeResultIndex].id}`
                     : undefined
                 }
-                className="min-w-0 flex-1 text-xs"
+                className="min-w-0 flex-1"
               />
               {isSearching ? (
                 <Button
@@ -429,10 +433,7 @@ export function SettingsSidebarNav({
                 onMouseDown={(event) => event.preventDefault()}
               >
                 {results.length === 0 ? (
-                  <p
-                    role="status"
-                    className="px-2 py-5 text-center text-xs text-muted-foreground"
-                  >
+                  <p role="status" className="px-2 py-5 text-center text-xs text-muted-foreground">
                     <T>No settings found</T>
                   </p>
                 ) : (
@@ -479,7 +480,7 @@ export function SettingsSidebarNav({
                               </span>
                             }
                             description={
-                              <span className="truncate text-[11px] text-muted-foreground">
+                              <span className="truncate text-2xs text-muted-foreground">
                                 {m(SETTINGS_SECTION_LABELS[item.to])}
                               </span>
                             }
@@ -507,7 +508,10 @@ export function SettingsSidebarNav({
       </div>
 
       {/* Mobile category row */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-border/60 bg-sidebar px-3 py-1.5 md:hidden">
+      <div
+        data-settings-mobile-categories
+        className="flex items-center gap-1 overflow-x-auto border-b border-border/60 bg-sidebar px-3 py-1.5 md:hidden"
+      >
         {navGroups.map((group) => {
           const isGroupActive = group === activeGroup;
           const firstPath = group.paths[0];
@@ -522,7 +526,7 @@ export function SettingsSidebarNav({
               className={cn(
                 "shrink-0 cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
                 isGroupActive
-                  ? "bg-card text-foreground ring-1 ring-border"
+                  ? "bg-foreground/[0.09] text-foreground ring-1 ring-foreground/[0.1]"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -532,11 +536,12 @@ export function SettingsSidebarNav({
         })}
       </div>
 
-      {/* Tier 2: Sub-section horizontal pill strip for the active category */}
+      {/* Tier 2: Quiet Pure Graphite sub-section strip for the active category */}
       {activeGroup ? (
         <div
+          data-settings-subnav
           onKeyDown={handleSettingsSectionKeyDown}
-          className="flex items-center gap-1 overflow-x-auto border-b border-border/75 bg-[#121214] px-4 py-2"
+          className="flex items-center gap-1 overflow-x-auto border-b border-border/60 bg-background/95 px-4 py-2"
         >
           {activeGroup.paths.map((to) => {
             const Icon = SETTINGS_SECTION_ICONS[to];
@@ -551,10 +556,10 @@ export function SettingsSidebarNav({
                 onFocus={() => preloadSection(to)}
                 onClick={() => handleSectionClick(to)}
                 className={cn(
-                  "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0",
+                  "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&_svg]:size-3.5 [&_svg]:shrink-0",
                   isActive
-                    ? "bg-foreground font-medium text-background"
-                    : "text-muted-foreground hover:bg-card hover:text-foreground",
+                    ? "border-foreground/[0.12] bg-foreground/[0.08] font-medium text-foreground [&_svg]:text-foreground"
+                    : "border-transparent text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground [&_svg]:opacity-75",
                 )}
               >
                 <Icon />
