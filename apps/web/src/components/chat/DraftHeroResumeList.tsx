@@ -32,7 +32,7 @@ export function DraftHeroResumeList() {
   if (threads.length === 0) return null;
 
   return (
-    <section aria-labelledby={headingId} className="w-full">
+    <section aria-labelledby={headingId} className="w-full" data-draft-resume>
       <h2 id={headingId} className="px-3 pb-2 text-muted-foreground text-xs">
         <T>While you were away</T>
       </h2>

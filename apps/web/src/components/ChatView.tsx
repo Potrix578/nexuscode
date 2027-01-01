@@ -179,6 +179,7 @@ import {
   scopedThreadKey,
   scopeProjectRef,
   scopeThreadRef,
+  scopedProjectKey,
 } from "@nexuscode/client-runtime/environment";
 import { formatModelSlugName, resolveSelectableModel } from "@nexuscode/shared/model";
 import { projectScriptCwd, resolveProjectScripts } from "@nexuscode/shared/projectScripts";
@@ -421,6 +422,7 @@ import {
   ThreadPanelHeaderControl,
   WorkspaceTitlebarControls,
 } from "./chat/PanelLayoutControls";
+import { ProjectSceneControl } from "./chat/ProjectSceneControl";
 import type { ExpandedImagePreview } from "./chat/ExpandedImagePreview";
 import { NoActiveThreadState } from "./NoActiveThreadState";
 import {
@@ -4290,6 +4292,13 @@ export default function ChatView(props: ChatViewProps) {
           ) : null}
         </div>
       ) : null}
+      {embedded || poppedOut || activeProjectRef === null ? null : (
+        <ProjectSceneControl
+          projectKey={scopedProjectKey(activeProjectRef)}
+          projectTitle={activeProject?.title ?? null}
+          view={isDraftHeroState ? "start" : "conversation"}
+        />
+      )}
       <PanelLayoutControls
         {...panelToggleControlProps}
         showThreadPanelControl={windowsWorkbench || !inlineRightPanelOwnsTitleBar}
