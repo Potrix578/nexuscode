@@ -1475,6 +1475,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
       --assistant-citation-highlight-peak: 80%;
     }
     --guest-foreground: #a1a1a6;
+    --success: #4cc38a;
     --success-foreground: #4cc38a;
     --warning-foreground: #e5a93c;
     --warning-surface: color-mix(in srgb, var(--warning) 14%, transparent);
