@@ -6,13 +6,13 @@ Bring your own subscriptions for **Claude Code**, **Codex CLI**, **OpenCode**, *
 
 ## Download
 
-- **Windows 10/11 (x64):** Download the latest installer (`NexusCode-0.1.18-x64.exe`) from [GitHub Releases](https://github.com/Potrix578/nexuscode/releases/latest).
+- **Windows 10/11 (x64):** Download the latest NexusCode installer from [GitHub Releases](https://github.com/Potrix578/nexuscode/releases/latest).
 - **macOS, Linux & Web:** Build and run locally from source below.
 
 ## Key Features
 
-- **Edge-to-edge Command Deck & Status Rail:** Anchored prompt bar, model picker, voice dictation, live branch indicator, and an editorial notebook conversation timeline.
-- **Workspace MCP Token Saver:** Built-in read-only repository tools (`search`, `outline`, `read_lines`, `diff`) paired with a live context meter and one-click compaction.
+- **Agent workspace:** Project folders, a conversation timeline, a composer with model and permissions controls, and a dockable changes panel on Windows.
+- **Context and tools:** Built-in read-only repository tools (`search`, `outline`, `read_lines`, `diff`), a context meter, and manual compaction.
 - **Prompt Library & Project Scratchpad:** Save reusable templates globally or per project, and keep persistent Markdown notes ready to inject into any session.
 - **Horizontal Settings & Mini-Workbench Themes:** Two-tier horizontal navigation with instant theme previews (Graphite, Crimson, Grove, Ocean, Ember, and Iris).
 - **Local-first & remote-ready:** Bundled Electron + Node WebSocket server architecture for local or LAN/remote browser access.

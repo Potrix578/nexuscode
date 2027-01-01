@@ -263,6 +263,7 @@ import { blockConfirmationShortcut, isInsideKeybindingCapture } from "../shortcu
 import { Button } from "./ui/button";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { SidebarContent, SidebarGroup, useSidebarMobile } from "./ui/sidebar";
+import { isWindowsDesktop } from "~/lib/windowControlsOverlay";
 import {
   joinableGroups,
   openThreadGroupDialog,
@@ -1126,7 +1127,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       );
     },
   });
-  const boringSidebarEnabled = useClientSettings((settings) => settings.boringSidebarEnabled);
+  const boringSidebarEnabled = useClientSettings((settings) =>
+    isWindowsDesktop ? (settings.windowsProjectSidebarEnabled ?? true) : settings.boringSidebarEnabled,
+  );
   const manualProjectOrder = useClientSettings(
     (settings) => settings.sidebarProjectSortOrder === "manual",
   );
@@ -3850,7 +3853,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
-      <SidebarPrimaryNav />
+      {isWindowsDesktop ? null : <SidebarPrimaryNav />}
       <SidebarContent
         ref={sidebarContentRef}
         className={cn(
@@ -3880,6 +3883,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           >
             <SidebarThreadHeader
               hasProjects={projects.length > 0 || excludedIds.length > 0}
+              showProjectFolders={isWindowsDesktop && boringSidebarEnabled}
               projectScope={
                 <SidebarProjectScopeMenu
                   triggerRef={projectScopeTriggerRef}
@@ -4577,6 +4581,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
+      {isWindowsDesktop ? (
+        <SidebarPrimaryNav
+          localConnected={
+            primaryEnvironmentId ? connectedEnvironmentIds.includes(primaryEnvironmentId) : undefined
+          }
+        />
+      ) : null}
       <SidebarChromeFooter isElectron={isElectron} />
     </SidebarFolderDrop>
   );

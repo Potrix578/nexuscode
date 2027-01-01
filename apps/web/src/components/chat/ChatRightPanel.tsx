@@ -4,6 +4,7 @@ import { usePreviewPanelInlineSize } from "../../hooks/usePreviewPanelInlineSize
 import { useThreadPreviewState } from "../../previewStateStore";
 import { RightPanelSheet } from "../RightPanelSheet";
 import { RightPanelTabs, type RightPanelTabsProps } from "../RightPanelTabs";
+import { isWindowsDesktop } from "~/lib/windowControlsOverlay";
 
 type ChatRightPanelProps = Omit<
   RightPanelTabsProps,
@@ -44,6 +45,7 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
   const inlineSize = usePreviewPanelInlineSize({
     container: workspaceLayoutElement,
     widthStorageKey,
+    defaultWidth: isWindowsDesktop ? 360 : undefined,
   });
   const previewState = useThreadPreviewState(threadRef);
   const resolvePreviewRuntimeTabId = (tabId: string) =>

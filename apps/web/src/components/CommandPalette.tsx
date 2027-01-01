@@ -1,4 +1,5 @@
 import { thrownErrorMessage } from "@nexuscode/client-runtime/errors";
+import { isWindowsDesktop } from "~/lib/windowControlsOverlay";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type MessageResolver } from "../i18n/messages";
 import { promptLinkRepositoryOf } from "@nexuscode/client-runtime/prompt-links";
@@ -495,7 +496,9 @@ function OpenCommandPaletteDialog(props: {
     if (value === "action:open-thread-pull-requests") preloadThreadPullRequestsPanel();
   }
   const clientSettings = useClientSettings(selectCommandPaletteClientSettings);
-  const boringSidebarEnabled = useClientSettings((settings) => settings.boringSidebarEnabled);
+  const boringSidebarEnabled = useClientSettings((settings) =>
+    isWindowsDesktop ? (settings.windowsProjectSidebarEnabled ?? true) : settings.boringSidebarEnabled,
+  );
   const moveWorkspace = useAtomCommand(projectEnvironment.moveThreadWorkspace, {
     reportFailure: false,
   });
@@ -1966,7 +1969,12 @@ function OpenCommandPaletteDialog(props: {
       gt`Boring sidebar (group by project)`,
     ],
     icon: <FolderIcon className={ITEM_ICON_CLASS} />,
-    run: () => updateClientSettings({ boringSidebarEnabled: !boringSidebarEnabled }),
+    run: () =>
+      updateClientSettings(
+        isWindowsDesktop
+          ? { windowsProjectSidebarEnabled: !boringSidebarEnabled }
+          : { boringSidebarEnabled: !boringSidebarEnabled },
+      ),
   });
 
   if (environments.some((environment) => environment.serverConfig !== null)) {

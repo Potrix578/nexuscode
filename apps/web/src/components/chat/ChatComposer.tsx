@@ -615,6 +615,7 @@ export interface ChatComposerProps {
   onComposerOverlayHeightChange: (height: number) => void;
   /** The new-thread strip names the permissions, so the controls row hides its chip. */
   permissionsShownInStrip: boolean;
+  workspaceTools?: React.ReactNode;
 
   promptRef: React.RefObject<string>;
   composerImagesRef: React.RefObject<ComposerImageAttachment[]>;
@@ -5609,7 +5610,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     "hidden sm:flex",
                 )}
               >
-                <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-1">
+                <div
+                  data-chat-composer-footer-start
+                  className="flex min-w-0 flex-1 flex-nowrap items-center gap-1"
+                >
                   <div
                     ref={attachExpandedComposerControls}
                     data-chat-composer-controls="footer"
@@ -5618,7 +5622,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   >
                     {composerControls}
                   </div>
-                  {composerAttachButton ? <div className="shrink-0">{composerAttachButton}</div> : null}
+                  {composerAttachButton ? (
+                    <div className="shrink-0" data-chat-composer-attachment-action>
+                      {composerAttachButton}
+                    </div>
+                  ) : null}
                   {keys.length > 0 ? (
                     <Button
                       type="button"
@@ -5673,6 +5681,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     keepFullHistory={props.keepFullHistory}
                     onToggleKeepFullHistory={props.onToggleKeepFullHistory}
                   >
+                    {props.workspaceTools}
                     {speechControls}
                     <VoiceInputSetup
                       environmentId={speechInput.transcriptionEnvironmentId}

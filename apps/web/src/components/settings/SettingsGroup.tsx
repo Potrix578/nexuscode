@@ -17,12 +17,11 @@ export function SettingsGroup({
   return (
     <div
       data-slot="settings-group"
+      data-settings-group-variant={variant}
       {...props}
       className={cn(
         "relative overflow-visible text-foreground",
-        variant === "grouped"
-          ? "border-y border-border/65 bg-transparent"
-          : "space-y-1",
+        variant === "grouped" ? "border-y border-border/65 bg-transparent" : "space-y-1",
         variant === "grouped" && divided && SETTINGS_ROW_DIVIDERS,
         className,
       )}

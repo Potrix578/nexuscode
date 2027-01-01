@@ -320,6 +320,7 @@ export const ChatHeader = memo(function ChatHeader({
   return (
     <div
       ref={breadcrumbContainerRef}
+      data-chat-header-content
       className={cn(
         "flex min-w-0 flex-1 items-center gap-2 sm:gap-3",
         rightPanelOpen ? "pr-10" : "pr-24",
@@ -358,6 +359,7 @@ export const ChatHeader = memo(function ChatHeader({
               render={
                 <button
                   ref={titleButtonRef}
+                  data-chat-header-title-trigger
                   type="button"
                   aria-label={gt`Thread actions for ${{ title: activeThreadTitle }}`}
                   aria-haspopup="menu"
@@ -417,7 +419,10 @@ export const ChatHeader = memo(function ChatHeader({
             {onNewThreadInProject === undefined ? (
               <SharedTooltipTrigger
                 render={
-                  <span className="inline-flex h-5 min-w-0 max-w-full items-center gap-1.5 rounded-md border border-border/70 bg-card/70 px-1.5 font-mono text-[11px] text-muted-foreground" />
+                  <span
+                    data-chat-header-project
+                    className="inline-flex h-5 min-w-0 max-w-full items-center gap-1.5 rounded-md border border-border/70 bg-card/70 px-1.5 font-mono text-[11px] text-muted-foreground"
+                  />
                 }
                 label={activeProjectName}
               >
@@ -428,6 +433,7 @@ export const ChatHeader = memo(function ChatHeader({
                 render={
                   <button
                     type="button"
+                    data-chat-header-project
                     aria-label={gt`New thread in ${{ project: activeProjectName }}`}
                     onClick={onNewThreadInProject}
                     className="inline-flex h-5 min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-md border border-border/70 bg-card/70 px-1.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-border hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"

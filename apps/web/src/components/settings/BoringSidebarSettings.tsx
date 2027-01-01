@@ -1,4 +1,5 @@
 import { useGT } from "gt-react";
+import { isWindowsDesktop } from "~/lib/windowControlsOverlay";
 
 import { Switch } from "../ui/switch";
 import { SettingsRow } from "./settingsLayout";
@@ -10,6 +11,9 @@ export function BoringSidebarRow() {
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const gt = useGT();
+  const grouped = isWindowsDesktop
+    ? (settings.windowsProjectSidebarEnabled ?? true)
+    : settings.boringSidebarEnabled;
   return (
     <SettingsRow
       {...searchableSetting("boring-sidebar")}
@@ -17,13 +21,19 @@ export function BoringSidebarRow() {
       description={gt`Organize threads into project folders, similar to ${{ claudeCode: "Claude Code" }} and ${{ codex: "Codex" }}.`}
       control={
         <Switch
-          checked={settings.boringSidebarEnabled}
-          onCheckedChange={(checked) => updateSettings({ boringSidebarEnabled: Boolean(checked) })}
+          checked={grouped}
+          onCheckedChange={(checked) =>
+            updateSettings(
+              isWindowsDesktop
+                ? { windowsProjectSidebarEnabled: Boolean(checked) }
+                : { boringSidebarEnabled: Boolean(checked) },
+            )
+          }
           aria-label={gt`Boring sidebar (group by project)`}
         />
       }
     >
-      {settings.boringSidebarEnabled ? (
+      {grouped ? (
         <div className="mt-2 mb-2 border-l-2 border-border/60 ps-3">
           <BoringSidebarMultilineRow />
         </div>

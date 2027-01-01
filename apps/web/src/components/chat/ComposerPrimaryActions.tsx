@@ -12,6 +12,7 @@ import {
 } from "react";
 import { msg, useGT, useMessages } from "gt-react";
 import {
+  ArrowUpIcon,
   CheckIcon,
   ChevronLeftIcon,
   CornerDownLeftIcon,
@@ -26,6 +27,7 @@ import { useFormattingLocale } from "~/i18n/I18nProvider";
 import type { MessageResolver } from "~/i18n/messages";
 import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { cn, isMacPlatform } from "~/lib/utils";
+import { isWindowsDesktop } from "~/lib/windowControlsOverlay";
 import { useShortcutModifierState } from "../../shortcutModifierState";
 import { StageBackdropButtonArt, useSidebarStageBackdropVariant } from "../SidebarStageBackdrop";
 import { Button } from "../ui/button";
@@ -538,6 +540,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   const isBusyOrHeld = isSendBusy || isSendHeld;
   const sendButton = (
     <button
+      data-composer-send
       type={showResume ? "button" : "submit"}
       className={cn(
         "relative isolate flex h-8 min-w-9 items-center justify-center gap-1.5 overflow-hidden rounded-md px-2.5 transition-[background-color,color,border-color,transform] duration-150 ease-out enabled:cursor-pointer active:scale-[0.97] disabled:pointer-events-none sm:h-7 [&_svg]:pointer-events-none",
@@ -577,6 +580,8 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         <ListPlusIcon className="size-3.5" aria-hidden="true" />
       ) : isRunning ? (
         <CornerUpRightIcon className="size-3.5" aria-hidden="true" />
+      ) : isWindowsDesktop ? (
+        <ArrowUpIcon className="size-4" aria-hidden="true" />
       ) : (
         <CornerDownLeftIcon className="size-3.5" aria-hidden="true" />
       )}

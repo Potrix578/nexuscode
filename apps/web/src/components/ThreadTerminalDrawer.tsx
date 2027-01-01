@@ -35,7 +35,10 @@ import type { ScopedThreadRef } from "@nexuscode/contracts/environment";
 import type { ContextMenuItem } from "@nexuscode/contracts/ipc";
 import type { ResolvedKeybindingsConfig } from "@nexuscode/contracts/keybindings";
 import type { ProviderInstanceId } from "@nexuscode/contracts/providerInstance";
-import { TerminalProcessChangedError, type TerminalWriteInput } from "@nexuscode/contracts/terminal";
+import {
+  TerminalProcessChangedError,
+  type TerminalWriteInput,
+} from "@nexuscode/contracts/terminal";
 import { getTerminalLabel } from "@nexuscode/shared/terminalLabelsCopy";
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -1516,7 +1519,10 @@ interface ThreadTerminalDrawerProps {
 function FloatingTerminalToolbar({ children }: { children: ReactNode }) {
   return (
     <div className="pointer-events-none absolute right-2 top-2 z-20">
-      <div className="pointer-events-auto inline-flex items-center overflow-hidden rounded-md border border-border/80 bg-background shadow-xs">
+      <div
+        data-terminal-toolbar
+        className="pointer-events-auto inline-flex items-center overflow-hidden rounded-md border border-border/80 bg-background shadow-xs"
+      >
         {children}
       </div>
     </div>

@@ -1,53 +1,28 @@
 # Install NexusCode
 
-[Download the desktop app](https://nexuscode.dev/download) or install the CLI below on the computer with your code. For local use, choose **Skip for now** at NexusCode Connect sign-in. On the Welcome page choose **Set up** for one [provider](#providers), install it if needed and sign in. Choose **Start**, open a folder and select [New thread](./thread-sidebar.md#start-a-thread).
+[Download the Windows x64 installer](https://github.com/Potrix578/nexuscode/releases/latest) on the computer with your code. For local use, choose **Skip for now** at NexusCode Connect sign-in. On the Welcome page choose **Set up** for one [provider](#providers), install it if needed and sign in. Choose **Start**, open a folder and select [New thread](./thread-sidebar.md#start-a-thread).
 
 ## Command line
 
-Install the `t3` command to `~/.local/bin`:
-
-```bash
-# macOS / Linux
-curl -fsSL https://nexuscode.dev/install.sh | sh
-```
-
-```powershell
-# Windows (PowerShell)
-irm https://nexuscode.dev/install.ps1 | iex
-```
-
-Set `T3CODE_CHANNEL=nightly` for nightly builds or `T3CODE_VERSION=<ver>` to pin a version. On macOS and Linux, if the desktop app already set up a newer `t3`, the script keeps it unless you set one of these. To try once without installing, run `npx t3@latest` (requires Node.js; always runs the latest stable release).
+NexusCode includes a CLI in the desktop app. Manage the installed command under **Settings → About**.
 
 Run `t3` to open the web app, `t3 serve` for a headless server or [`t3 up`](./remote-access.md) for remote access. If a server already owns this data directory, use `t3 pair` to connect. See the [CLI reference](./cli.md).
 
-### Intel Macs
+### Run from source
 
-Use the [desktop app](https://nexuscode.dev/download). There is no standalone `t3` binary for Intel Macs. To run a server from source, [set up Node and Vite+](https://github.com/Potrix578/nexuscode/blob/main/docs/operations/00_development.md#first-checkout), then run:
+To run a server from source, [set up Node and Vite+](../operations/00_development.md#first-checkout), then run:
 
 ```sh
-git clone https://github.com/Potrix578/nexuscode
-cd t3code && vp i && vp run build:desktop
+git clone https://github.com/Potrix578/nexuscode.git
+cd nexuscode
+vp i
+vp run build:desktop
 node apps/server/dist/bin.mjs
 ```
 
 ## Desktop app
 
-Choose your installer on the [download page](https://nexuscode.dev/download) or install via a package manager:
-
-| Platform                | Command                                                          |
-| ----------------------- | ---------------------------------------------------------------- |
-| macOS                   | `brew install --cask t3-code`                                    |
-| Windows                 | `winget install T3Tools.T3Code` or `scoop install extras/t3code` |
-| Debian / Ubuntu         | `sudo apt install ./NexusCode-*.deb`                               |
-| Arch Linux              | `yay -S t3code-bin` (or `yay -S t3code-nightly-bin`)             |
-| Nix (flakes, Nix 2.30+) | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`     |
-
-If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
-
-- **Ubuntu and Debian**: Install the `.deb` package. NexusCode asks for your password when it installs an update.
-- **Linux AppImage**: Make the file executable and run it directly (`chmod +x ./NexusCode-*.AppImage && ./NexusCode-*.AppImage`). Extracted copies cannot update themselves. If you already extracted the app, point your shortcut to the original AppImage. On Ubuntu or Debian, you can also install the `.deb` and use its launcher.
-- **Arch Linux**: Update AUR packages with your AUR helper (`yay -Syu`).
-- **NixOS / Home Manager**: Add `pkgs.t3code` to `environment.systemPackages` or `home.packages` (`t3code-desktop` launches the app; `t3` is included). Update via Nix rather than the in-app updater.
+On Windows, run the `NexusCode-*-x64.exe` installer from [GitHub Releases](https://github.com/Potrix578/nexuscode/releases/latest). For macOS and Linux, use the [source build instructions](#run-from-source).
 
 ### The `t3` command
 

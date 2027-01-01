@@ -323,7 +323,7 @@ export function SettingsSidebarNav({
       className="relative z-20 flex shrink-0 flex-col bg-sidebar text-sidebar-foreground"
     >
       {/* Tier 1: Top bar with title, primary category tabs, search command, and close */}
-      <div className="flex h-12 items-center gap-3 border-b border-border px-4">
+      <div data-settings-topbar className="flex h-12 items-center gap-3 border-b border-border px-4">
         {headerLeading ? <div className="shrink-0">{headerLeading}</div> : null}
 
         <div

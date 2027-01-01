@@ -218,6 +218,8 @@ import {
 } from "@nexuscode/client-runtime/state/runtime";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { isElectron } from "../env";
+import { isWindowsDesktop } from "~/lib/windowControlsOverlay";
+import { FileDiffIcon, GitBranchIcon, EllipsisIcon } from "lucide-react";
 import { useActiveThreadRef } from "../hooks/useActiveThreadRef";
 import { formatAssistantCitationForComposer } from "../composer-logic";
 import {
@@ -239,7 +241,7 @@ import { subscribeSnapShotComposerFocus } from "../lib/desktopSnapShot";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { FileMetadataThreadProvider } from "../hooks/FileMetadataThreadProvider";
 import { useRightPanelSheetLayout } from "../hooks/useRightPanelSheetLayout";
-import { PopoverCreateHandle } from "./ui/popover";
+import { Popover, PopoverCreateHandle, PopoverPopup, PopoverTrigger } from "./ui/popover";
 import {
   selectThreadPanelOpen,
   selectThreadRightPanelState,
@@ -639,6 +641,7 @@ export default function ChatView(props: ChatViewProps) {
     embedded: parentPanel,
   } = props;
   const embedded = parentPanel !== undefined;
+  const windowsWorkbench = isWindowsDesktop && !embedded;
   const view = useOwnerWindow();
   // A thread pop-out draws the whole workspace in its own window. It is pinned to its thread:
   // only the main window's chat follows the app's route and takes app-wide actions.
@@ -4112,6 +4115,61 @@ export default function ChatView(props: ChatViewProps) {
     return embedded ? null : <NoActiveThreadState />;
   }
 
+  const contextTool = (
+    <NexusTokenSaverStatus
+      contextWindow={contextWindowIsSelectedProviders ? activeContextWindow : null}
+      workspaceMcpCalls={workspaceMcpCallCount}
+      workspaceMcpEnabled={serverConfig?.environment.capabilities.workspaceMcp}
+      compactDisabled={compactDisabled}
+      onCompactContext={onComposerCompactContextStable}
+    />
+  );
+  const promptTool = (
+    <NexusPromptLibraryPopover
+      projectId={activeProject?.id ?? null}
+      projectTitle={activeProject?.title ?? null}
+      onInsertPrompt={insertTextIntoComposerStable}
+    />
+  );
+  const notesTool = (
+    <NexusScratchpadPopover
+      projectId={activeProject?.id ?? null}
+      projectTitle={activeProject?.title ?? null}
+      onInsertNotes={insertTextIntoComposerStable}
+    />
+  );
+  const paletteTool = (
+    <button
+      type="button"
+      aria-label={gt`Open command palette`}
+      onClick={() => openCommandPalette({})}
+      className="cursor-pointer rounded px-1.5 py-0.5 text-muted-foreground/80 transition-colors hover:bg-card/80 hover:text-foreground"
+    >
+      Ctrl+K
+    </button>
+  );
+  const windowsComposerTools = windowsWorkbench ? (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            aria-label={gt`Composer tools`}
+          />
+        }
+      >
+        <EllipsisIcon className="size-4" />
+      </PopoverTrigger>
+      <PopoverPopup side="top" align="end" className="flex flex-wrap items-center gap-1">
+        {contextTool}
+        {promptTool}
+        {notesTool}
+        {paletteTool}
+      </PopoverPopup>
+    </Popover>
+  ) : null;
+  const currentBranch = gitStatusQuery.data?.refName ?? activeThreadBranch;
   const rightPanelContent = activeThreadRef ? (
     <ThreadRightPanelSurfaceContent
       surface={renderedRightPanelSurface}
@@ -4191,10 +4249,38 @@ export default function ChatView(props: ChatViewProps) {
     "rightPanel.toggleMaximized",
   );
   const panelToggleControls = (
-    <PanelLayoutControls
-      {...panelToggleControlProps}
-      showThreadPanelControl={!inlineRightPanelOwnsTitleBar}
-    />
+    <>
+      {windowsWorkbench ? (
+        <div data-windows-workspace-actions className="flex min-w-0 items-center gap-1">
+          {currentBranch ? (
+            <span
+              data-windows-branch-label
+              className="items-center gap-1.5 px-2 text-xs text-muted-foreground"
+              title={currentBranch}
+            >
+              <GitBranchIcon className="size-3.5 shrink-0" />
+              <span className="max-w-24 truncate">{currentBranch}</span>
+            </span>
+          ) : null}
+          {diffAvailable ? (
+            <button
+              type="button"
+              data-windows-diff-action
+              aria-pressed={rightPanelOpen && diffOpen}
+              onClick={openChangesFromThreadPanelStable}
+              className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:text-foreground"
+            >
+              <FileDiffIcon className="size-3.5 shrink-0" />
+              {gt`Changes`}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <PanelLayoutControls
+        {...panelToggleControlProps}
+        showThreadPanelControl={windowsWorkbench || !inlineRightPanelOwnsTitleBar}
+      />
+    </>
   );
   const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
   const panelLayoutControls = (
@@ -4228,6 +4314,7 @@ export default function ChatView(props: ChatViewProps) {
   const content = (
     <div
       ref={setWorkspaceLayoutElement}
+      data-windows-workbench={windowsWorkbench || undefined}
       className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background"
     >
       {embedded ? null : (
@@ -4273,7 +4360,7 @@ export default function ChatView(props: ChatViewProps) {
               />
             ) : null}
             {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
-            {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
+            {inlineRightPanelOwnsTitleBar && !windowsWorkbench ? threadPanelHeaderControl : null}
             <ChatHeader
               activeThreadEnvironmentId={activeThread.environmentId}
               activeThreadId={activeThread.id}
@@ -4520,6 +4607,7 @@ export default function ChatView(props: ChatViewProps) {
               ) : null}
               <div
                 ref={draftHeroTransitionGroupRef}
+                data-composer-dock
                 className="pointer-events-auto w-full shrink-0 border-t border-border bg-sidebar/95 backdrop-blur-sm"
               >
                 <div
@@ -4779,6 +4867,7 @@ export default function ChatView(props: ChatViewProps) {
                                 permissionsShownInStrip={
                                   showComposerContextStrip && !isServerThread
                                 }
+                                workspaceTools={windowsComposerTools}
                                 promptRef={promptRef}
                                 composerImagesRef={composerImagesRef}
                                 composerFilesRef={composerFilesRef}
@@ -4841,7 +4930,11 @@ export default function ChatView(props: ChatViewProps) {
               </div>
               <div
                 data-nexus-status-bar=""
-                className="pointer-events-auto hidden h-7 w-full shrink-0 items-center justify-between gap-3 border-t border-border bg-sidebar px-3 font-mono text-[11px] text-muted-foreground sm:flex"
+                hidden={windowsWorkbench && composerMounted}
+                className={cn(
+                  "pointer-events-auto hidden h-7 w-full shrink-0 items-center justify-between gap-3 border-t border-border bg-sidebar px-3 font-mono text-[11px] text-muted-foreground",
+                  (!windowsWorkbench || !composerMounted) && "sm:flex",
+                )}
               >
                 <div className="flex min-w-0 items-center gap-3 ps-1">
                   <span className="inline-flex items-center gap-1.5 text-foreground/85">
@@ -4860,32 +4953,12 @@ export default function ChatView(props: ChatViewProps) {
                   ) : null}
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5 tabular-nums">
-                  <NexusTokenSaverStatus
-                    contextWindow={contextWindowIsSelectedProviders ? activeContextWindow : null}
-                    workspaceMcpCalls={workspaceMcpCallCount}
-                    workspaceMcpEnabled={serverConfig?.environment.capabilities.workspaceMcp}
-                    compactDisabled={compactDisabled}
-                    onCompactContext={onComposerCompactContextStable}
-                  />
+                  {contextTool}
                   <span aria-hidden className="h-3 w-px bg-border/80" />
-                  <NexusPromptLibraryPopover
-                    projectId={activeProject?.id ?? null}
-                    projectTitle={activeProject?.title ?? null}
-                    onInsertPrompt={insertTextIntoComposerStable}
-                  />
-                  <NexusScratchpadPopover
-                    projectId={activeProject?.id ?? null}
-                    projectTitle={activeProject?.title ?? null}
-                    onInsertNotes={insertTextIntoComposerStable}
-                  />
+                  {promptTool}
+                  {notesTool}
                   <span aria-hidden className="h-3 w-px bg-border/80" />
-                  <button
-                    type="button"
-                    onClick={() => openCommandPalette({})}
-                    className="cursor-pointer rounded px-1.5 py-0.5 text-muted-foreground/80 transition-colors duration-150 hover:bg-card/80 hover:text-foreground"
-                  >
-                    Ctrl+K
-                  </button>
+                  {paletteTool}
                 </div>
               </div>
             </div>
@@ -5032,8 +5105,9 @@ export default function ChatView(props: ChatViewProps) {
           keybindings={keybindings}
           getShortcutContext={getShortcutContextStable}
           maximized={rightPanelMaximized}
+          belowWorkspaceTitlebar={windowsWorkbench && !shouldUsePlanSidebarSheet}
           layoutControls={
-            rightPanelOpen ? (
+            rightPanelOpen && (!windowsWorkbench || rightPanelControlsInPanel) ? (
               <div className="mr-px flex items-center gap-1">
                 <RightPanelMaximizeControl
                   maximized={rightPanelMaximized}
@@ -5095,6 +5169,17 @@ export default function ChatView(props: ChatViewProps) {
           sideChatDisabledReason={sideChatDisabledReason}
         >
           {rightPanelContent}
+          {windowsWorkbench && rightPanelOpen && diffOpen ? (
+            <section data-windows-inspector-context aria-label={gt`Workspace context`}>
+              {currentBranch ? (
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-muted-foreground">{gt`Branch`}</span>
+                  <span className="truncate">{currentBranch}</span>
+                </div>
+              ) : null}
+              {contextTool}
+            </section>
+          ) : null}
         </ChatRightPanel>
       ) : null}
 

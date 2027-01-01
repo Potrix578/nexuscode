@@ -20,6 +20,7 @@ import type { RuntimeMode } from "@nexuscode/contracts/providerPolicy";
 import type { ServerProvider } from "@nexuscode/contracts/server";
 import type { EffortDisplay } from "@nexuscode/contracts/settings";
 import { cn } from "~/lib/utils";
+import { isWindowsDesktop } from "~/lib/windowControlsOverlay";
 import { resolveComposerTraitsInput } from "./composerProviderState";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
 import { useStableCallback } from "../../hooks/useStableCallback";
@@ -145,7 +146,7 @@ export function ComposerControlsBar(props: {
     overflowShowsPermissions,
     pickerOwnsModeShortcut,
   } = resolveComposerControlsOwnership({
-    matchesDefault: accessMatchesDefault || props.permissionsShownInStrip,
+    hidePermissions: props.permissionsShownInStrip || (accessMatchesDefault && !isWindowsDesktop),
     collapsed: composerControlsCollapsed,
     measuredHiddenBlockCount,
   });

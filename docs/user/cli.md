@@ -2,7 +2,7 @@
 
 The `t3` command runs and manages NexusCode servers, background services, remote access, threads, workflows, and diagnostics. Run `t3 --help` or `t3 <command> --help` for full flags.
 
-See [Install NexusCode](./install.md#command-line) for installation (`curl -fsSL https://nexuscode.dev/install.sh | sh`, `irm https://nexuscode.dev/install.ps1 | iex`, or `npx t3@latest`).
+See [Install NexusCode](./install.md#command-line) for the CLI bundled with the desktop app.
 
 ## Running and connecting
 

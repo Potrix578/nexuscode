@@ -124,6 +124,9 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             disabled={!terminalAvailable}
           >
             <PanelBottomIcon className="size-3.5" />
+            <span className="hidden" data-windows-terminal-label>
+              {gt`Terminal`}
+            </span>
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}

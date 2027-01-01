@@ -59,6 +59,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
 
   return (
     <div
+      data-sidebar-chrome-header
       className={cn(
         "relative flex h-[var(--workspace-topbar-height)] shrink-0 flex-row items-center gap-2 border-b border-sidebar-border pr-3",
         isElectron && "drag-region",
@@ -188,7 +189,11 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 }
 
 /** Quiet top-of-sidebar navigation list replacing the bottom 5-icon cluster on desktop. */
-export const SidebarPrimaryNav = memo(function SidebarPrimaryNav() {
+export const SidebarPrimaryNav = memo(function SidebarPrimaryNav({
+  localConnected,
+}: {
+  readonly localConnected?: boolean | undefined;
+}) {
   const gt = useGT();
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
@@ -262,6 +267,7 @@ export const SidebarPrimaryNav = memo(function SidebarPrimaryNav() {
   return (
     <nav
       aria-label={gt`Workspace navigation`}
+      data-sidebar-primary-nav
       className="hidden shrink-0 flex-col gap-1.5 border-b border-sidebar-border px-2.5 py-2.5 md:flex"
     >
       {isUtility ? (
@@ -274,11 +280,14 @@ export const SidebarPrimaryNav = memo(function SidebarPrimaryNav() {
           <span className="truncate">{gt`Back to workspace`}</span>
         </button>
       ) : null}
-      <div className="grid grid-cols-2 gap-1">
+      <div className="grid grid-cols-2 gap-1" data-sidebar-nav-items>
         {navItems.map((item) => (
           <button
             key={item.id}
             type="button"
+            data-sidebar-destination={item.id}
+            aria-label={item.label}
+            title={item.label}
             data-active={item.active ? "true" : undefined}
             aria-current={item.active ? "page" : undefined}
             onClick={item.onClick}
@@ -298,6 +307,18 @@ export const SidebarPrimaryNav = memo(function SidebarPrimaryNav() {
             ) : null}
           </button>
         ))}
+        {localConnected === undefined ? null : (
+          <span className="flex items-center gap-1.5 ps-1 text-[11px] text-sidebar-muted-foreground">
+            <span
+              aria-hidden
+              className={cn(
+                "size-1.5 shrink-0 rounded-full",
+                localConnected ? "bg-success" : "bg-muted-foreground",
+              )}
+            />
+            {localConnected ? gt`Local` : gt`Offline`}
+          </span>
+        )}
       </div>
     </nav>
   );

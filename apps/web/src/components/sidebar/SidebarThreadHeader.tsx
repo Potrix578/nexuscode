@@ -22,6 +22,7 @@ import {
 
 export interface SidebarThreadHeaderProps {
   hasProjects: boolean;
+  showProjectFolders?: boolean;
   projectScope: ReactNode;
   onNewThread: (event: ReactMouseEvent) => void;
   newThreadDisabled: boolean;
@@ -41,6 +42,7 @@ export interface SidebarThreadHeaderProps {
 
 export function SidebarThreadHeader({
   hasProjects,
+  showProjectFolders,
   projectScope,
   onNewThread,
   newThreadDisabled,
@@ -68,6 +70,7 @@ export function SidebarThreadHeader({
         render={
           <button
             type="button"
+            data-sidebar-new-thread
             disabled={newThreadDisabled}
             onClick={onNewThread}
             className="flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-border bg-card/85 px-2.5 text-[13px] font-medium text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
@@ -100,7 +103,10 @@ export function SidebarThreadHeader({
       </SharedTooltipTrigger>
 
       <div className="flex items-center gap-1">
-        <div className="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-transparent bg-background/60 px-2 text-xs text-sidebar-muted-foreground transition-colors duration-150 hover:border-sidebar-border hover:text-sidebar-foreground focus-within:border-border focus-within:text-sidebar-foreground">
+        <div
+          data-sidebar-thread-search
+          className="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-transparent bg-background/60 px-2 text-xs text-sidebar-muted-foreground transition-colors duration-150 hover:border-sidebar-border hover:text-sidebar-foreground focus-within:border-border focus-within:text-sidebar-foreground"
+        >
           <SearchIcon className="size-3.5 shrink-0 text-(--sidebar-icon-color)" />
           <SidebarSearchInput
             inputRef={searchInputRef}
@@ -132,8 +138,11 @@ export function SidebarThreadHeader({
       </div>
 
       <div className="flex items-center justify-between px-1 pt-0.5">
-        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-sidebar-muted-foreground/65">
-          {gt`Threads`}
+        <span
+          data-sidebar-thread-list-label
+          className="font-mono text-[10px] uppercase tracking-[0.08em] text-sidebar-muted-foreground/65"
+        >
+          {showProjectFolders ? gt`Projects` : gt`Threads`}
         </span>
       </div>
     </div>

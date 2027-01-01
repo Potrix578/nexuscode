@@ -1240,6 +1240,17 @@ function UserTimelineRow({
           folded && "rounded-lg border border-border bg-card ps-0",
         )}
         data-user-message-bubble=""
+        data-user-text-bubble={
+          userMessage.attribution !== "guest" &&
+          !folded &&
+          !mediaAboveText &&
+          !filesAboveText &&
+          !mediaOnly &&
+          !fileCardsOnly &&
+          !audioOnly
+            ? ""
+            : undefined
+        }
       >
         {/* Outside the fold so a collapsed message still has a heading to navigate to. */}
         {mediaAboveText || filesAboveText ? null : (
