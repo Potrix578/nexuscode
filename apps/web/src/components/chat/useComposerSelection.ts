@@ -11,6 +11,7 @@ import type { Dispatch } from "react";
 import type { ComposerThreadTarget, DraftSessionState } from "../../composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
+import { useSmartRouterStore } from "./smartRouterStore";
 import type { deriveThreadStructureRuntime } from "@nexuscode/client-runtime/state/thread-execution";
 import { type SetStateAction } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -139,6 +140,9 @@ export function useComposerSelection(input: ComposerSelectionInput) {
     options?: { focusComposer?: boolean },
   ) => {
     if (!activeThread) return;
+    if (useSmartRouterStore.getState().mode !== "manual") {
+      useSmartRouterStore.getState().overrideTarget(composerTargetKey(composerDraftTarget));
+    }
     cancelHeldComposerSend(composerTargetKey(composerDraftTarget));
     const entry = providerStatuses.find((snapshot) => snapshot.instanceId === instanceId);
     const resolvedDriverKind = entry?.driver ?? null;

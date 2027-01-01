@@ -66,7 +66,10 @@ import {
   type PreviewAnnotationPayload,
   PRIMARY_LOCAL_ENVIRONMENT_ID,
 } from "@nexuscode/contracts/ipc";
-import type { KeybindingCommand, ResolvedKeybindingsConfig } from "@nexuscode/contracts/keybindings";
+import type {
+  KeybindingCommand,
+  ResolvedKeybindingsConfig,
+} from "@nexuscode/contracts/keybindings";
 import { clampManagedRuntimeMode } from "@nexuscode/contracts/managedPolicy";
 import type { ModelSelection } from "@nexuscode/contracts/modelSelection";
 import type { OrchestrationV2Run } from "@nexuscode/contracts/orchestrationV2";
@@ -98,7 +101,10 @@ import {
   type PastedSecretSource,
 } from "@nexuscode/client-runtime/secret-request";
 import { scopedThreadKey, scopeThreadRef } from "@nexuscode/client-runtime/environment";
-import { isTriggerAtPromptStart, serializeComposerFileLink } from "@nexuscode/shared/composerTrigger";
+import {
+  isTriggerAtPromptStart,
+  serializeComposerFileLink,
+} from "@nexuscode/shared/composerTrigger";
 import {
   canFallbackLocalFileToPath,
   type FolderDropTarget,
@@ -306,7 +312,18 @@ import { openFileLinkFromChat } from "../files/FilePreviewDialog";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
 import { resolveComposerMenuActiveItemId } from "./composerMenuHighlight";
 import { buildPullRequestReferenceContext } from "../pullRequest/pullRequestDetail.logic";
-import { getComposerPromptInjectionState, getComposerReasoningStep } from "./composerProviderState";
+import {
+  getComposerPromptInjectionState,
+  getComposerProviderState,
+  getComposerReasoningStep,
+} from "./composerProviderState";
+import { SmartRouterControl } from "./SmartRouterControl";
+import {
+  collectRoutingCandidates,
+  makeSmartRoutingPlan,
+  type SmartRoutingPlan,
+} from "./smartRouting";
+import { useSmartRouterStore } from "./smartRouterStore";
 import { readPromptUltrathink } from "./TraitsPicker";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
 import {
@@ -374,7 +391,7 @@ import {
 import { PastedSecretChips } from "./PastedSecretChips";
 import { AddSecretDialog } from "./AddSecretDialog";
 import { useAtomValue } from "@effect/atom-react";
-import { serverEnvironment } from "../../state/server";
+import { environmentServerConfigsAtom, serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import {
   useHasSoftwareKeyboard,
@@ -520,10 +537,29 @@ export interface ChatComposerHandle {
     selectedProvider: ProviderDriverKind;
     selectedModel: string;
     selectedProviderModels: ReadonlyArray<ServerProvider["models"][number]>;
+    resolveSmartRoute?: (input: SmartRouterSendInput) => ComposerSmartRoute | null;
     shownPendingApprovalIds: ReadonlyArray<RuntimeRequestId>;
   };
   validateProviderInput: (providerInput: string) => boolean;
   setMultipleModelSelections: (selections: ReadonlyArray<ModelSelection>) => void;
+}
+
+interface SmartRouterSendInput {
+  readonly prompt: string;
+  readonly hasImages: boolean;
+  readonly contextItems: number;
+  readonly contextChars: number;
+}
+
+interface ComposerSmartRoute {
+  readonly plan: SmartRoutingPlan;
+  readonly dispatch: {
+    readonly selectedModelSelection: ModelSelection;
+    readonly selectedProvider: ProviderDriverKind;
+    readonly selectedModel: string;
+    readonly selectedProviderModels: readonly ServerProvider["models"][number][];
+    readonly selectedPromptEffort: string | null;
+  } | null;
 }
 
 export interface ChatComposerProps {
@@ -1393,15 +1429,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     selectedModel,
     m,
   );
-  const sendDisabledReason =
-    externalSendDisabledReason ??
-    (multipleModelSelections?.length === 0 ? gt`Select at least one model.` : null) ??
-    (activePendingProgress
-      ? attachmentBlockReason
-      : (attachmentBlockReason ??
-        runtimeModeCeilingDenial ??
-        (multipleModelSelections === null ? providerSendBlockReason : null)));
-  const isSendDisabled = sendDisabledReason !== null;
   const selectedProviderStatus = selectedProviderEntry?.snapshot ?? null;
   const selectedProviderSkills = selectedProviderStatus
     ? resolveProviderSkillsForCwd(selectedProviderStatus, gitCwd)
@@ -1437,6 +1464,124 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       ),
     );
   }
+
+  const routingMode = useSmartRouterStore((state) => state.mode);
+  const routingWeights = useSmartRouterStore((state) => state.weights);
+  const hasManualRoutingOverride = useSmartRouterStore((state) =>
+    state.manualTargets.includes(composerDraftTargetKey),
+  );
+  const selectRoutingMode = useSmartRouterStore((state) => state.setMode);
+  const startedThread = threadHasStarted(activeThread);
+  const routerVisible =
+    !props.embedded && !isEditingQueuedMessage && activePendingProgress === null;
+  const routerEligible =
+    routerVisible &&
+    multipleModelSelections === null &&
+    pendingApprovals.length === 0 &&
+    phase !== "running" &&
+    phase !== "connecting";
+  const resolveRouting = (task: SmartRouterSendInput, live: boolean): ComposerSmartRoute | null => {
+    const text = task.prompt.trimStart();
+    if (
+      !routerEligible ||
+      (startedThread && !["codex", "claudeAgent", "opencode"].includes(selectedProvider)) ||
+      routingMode === "manual" ||
+      hasManualRoutingOverride ||
+      task.hasImages ||
+      text.startsWith("/") ||
+      (text.length === 0 && task.contextItems === 0)
+    )
+      return null;
+    const liveProviders = live
+      ? appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.providers
+      : undefined;
+    const candidates = collectRoutingCandidates({
+      entries: providerInstanceEntries,
+      options: modelOptionsByInstance,
+      ...(liveProviders ? { liveProviders } : {}),
+      canSelectModel: (instanceId, model) => {
+        const entry = providerInstanceEntries.find(
+          (candidate) => candidate.instanceId === instanceId,
+        );
+        return (
+          entry !== undefined &&
+          getModelDisabledReason(instanceId, model) === null &&
+          resolveCompatibleRuntimeMode(runtimeMode, entry.snapshot.supportedRuntimeModes).mode ===
+            compatibleRuntimeMode
+        );
+      },
+      lockedInstanceId: startedThread
+        ? (activeThread?.runtime?.providerInstanceId ?? selectedInstanceId)
+        : null,
+      now: Date.now(),
+    });
+    const plan = makeSmartRoutingPlan({
+      ...task,
+      contextItems: task.contextItems + (startedThread ? 1 : 0),
+      candidates,
+      mode: routingMode,
+      weights: routingWeights,
+      manual: selectedModelSelection,
+    });
+    const winner = plan.selected?.candidate;
+    const target = candidates.find(
+      ({ instanceId, slug }) => instanceId === winner?.instanceId && slug === winner.slug,
+    );
+    if (!target) return { plan, dispatch: null };
+    const state = getComposerProviderState({
+      provider: target.entry.driverKind,
+      model: target.slug,
+      models: target.entry.models,
+      promptInjectionState: getComposerPromptInjectionState(task.prompt),
+      modelOptions: composerModelOptions?.[target.instanceId],
+    });
+    return {
+      plan,
+      dispatch: {
+        selectedProvider: target.entry.driverKind,
+        selectedModel: target.slug,
+        selectedProviderModels: target.entry.models,
+        selectedPromptEffort: state.promptEffort,
+        selectedModelSelection: createModelSelection(
+          target.instanceId,
+          target.slug,
+          state.modelOptionsForDispatch,
+        ),
+      },
+    };
+  };
+  const resolveSmartRoute = useStableCallback((task: SmartRouterSendInput) =>
+    resolveRouting(task, true),
+  );
+  const routerPreview = resolveRouting(
+    {
+      prompt,
+      hasImages: composerImages.length > 0,
+      contextItems:
+        composerFiles.length +
+        composerTerminalContexts.length +
+        composerPreviewAnnotations.length +
+        composerReviewComments.length +
+        composerThreadContexts.length +
+        composerEnvironmentContexts.length,
+      contextChars: composerTerminalContexts.reduce(
+        (total, context) => total + context.text.length,
+        0,
+      ),
+    },
+    false,
+  );
+  const sendDisabledReason =
+    externalSendDisabledReason ??
+    (multipleModelSelections?.length === 0 ? gt`Select at least one model.` : null) ??
+    (activePendingProgress
+      ? attachmentBlockReason
+      : (attachmentBlockReason ??
+        runtimeModeCeilingDenial ??
+        (multipleModelSelections === null && !routerPreview?.dispatch
+          ? providerSendBlockReason
+          : null)));
+  const isSendDisabled = sendDisabledReason !== null;
 
   const selectedModelForPickerWithCustomFallback = (() => {
     const currentOptions = modelOptionsByInstance.get(selectedInstanceId) ?? [];
@@ -4976,6 +5121,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         selectedProvider,
         selectedModel,
         selectedProviderModels,
+        resolveSmartRoute,
       }),
       setMultipleModelSelections,
       validateProviderInput: (providerInput: string) => {
@@ -5064,6 +5210,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       selectedPromptEffort,
       selectedProvider,
       selectedProviderModels,
+      resolveSmartRoute,
       compactThreadContextStable,
       isComposerCollapsedMobile,
       routeComposerPasteStable,
@@ -5372,11 +5519,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 };
               }}
               data-chat-composer-body="true"
-              className={cn(
-                "relative px-4 pb-1.5",
-                "pt-3",
-                isComposerCollapsedMobile && "hidden",
-              )}
+              className={cn("relative px-4 pb-1.5", "pt-3", isComposerCollapsedMobile && "hidden")}
             >
               {isStashMenuOpen && !composerMenuOpen && (
                 <ComposerCommandMenuLayer anchor={composerMenuAnchor} canOverflowTop>
@@ -5622,6 +5765,20 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   >
                     {composerControls}
                   </div>
+                  {routerVisible ? (
+                    <SmartRouterControl
+                      mode={routingMode}
+                      environmentId={environmentId}
+                      manualOverride={hasManualRoutingOverride}
+                      onModeChange={(mode) => selectRoutingMode(mode, composerDraftTargetKey)}
+                      preview={routerPreview?.plan ?? null}
+                      canRoutePrompt={routerPreview !== null}
+                      unsupportedSessionProvider={
+                        startedThread &&
+                        !["codex", "claudeAgent", "opencode"].includes(selectedProvider)
+                      }
+                    />
+                  ) : null}
                   {composerAttachButton ? (
                     <div className="shrink-0" data-chat-composer-attachment-action>
                       {composerAttachButton}

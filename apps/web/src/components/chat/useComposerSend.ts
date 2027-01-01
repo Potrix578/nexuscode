@@ -38,7 +38,10 @@ import type { PreviewAnnotationPayload } from "@nexuscode/contracts/ipc";
 import { DEFAULT_MODEL } from "@nexuscode/contracts/model";
 import type { ModelSelection } from "@nexuscode/contracts/modelSelection";
 import { ProviderInteractionMode, RuntimeMode } from "@nexuscode/contracts/providerPolicy";
-import { wasBootstrapThreadDeleted, wasLaunchThreadIdTaken } from "@nexuscode/client-runtime/errors";
+import {
+  wasBootstrapThreadDeleted,
+  wasLaunchThreadIdTaken,
+} from "@nexuscode/client-runtime/errors";
 import {
   declinePendingApprovals,
   sendApprovalFeedback,
@@ -126,6 +129,7 @@ import {
   referencedThreadContexts,
 } from "./composerSend.logic";
 import { useMultipleModelSend } from "./useMultipleModelSend";
+import { useSmartRouterStore } from "./smartRouterStore";
 import type { SideChatMessage } from "./useSideChat";
 import {
   FORK_UNAVAILABLE,
@@ -853,6 +857,44 @@ export function useComposerSend(input: ComposerSendInput) {
       }
       onAdvanceActivePendingUserInput();
       return;
+    }
+    const smartRoute =
+      sendCtx &&
+      isCurrentRouteThread() &&
+      !detachedOverride &&
+      !directAnnotation &&
+      !queuedRunEdit.isEditing &&
+      dispatchMode !== "steer" &&
+      dispatchMode !== "restart"
+        ? sendCtx.resolveSmartRoute?.({
+            prompt: promptAtSend,
+            hasImages: sendCtx.images.length > 0,
+            contextItems:
+              sendCtx.files.length +
+              sendCtx.terminalContexts.length +
+              sendCtx.previewAnnotations.length +
+              sendCtx.reviewComments.length +
+              sendCtx.threadContexts.length +
+              sendCtx.environmentContexts.length,
+            contextChars: sendCtx.terminalContexts.reduce(
+              (total, context) => total + context.text.length,
+              0,
+            ),
+          })
+        : null;
+    if (smartRoute && !smartRoute.dispatch) {
+      setThreadError(
+        activeThread.id,
+        m(
+          msg(
+            "Smart Router found no available model for this task. Review the provider status or choose a model manually.",
+          ),
+        ),
+      );
+      return;
+    }
+    if (sendCtx && smartRoute?.dispatch) {
+      sendCtx = { ...sendCtx, ...smartRoute.dispatch, providerAvailable: true };
     }
     if (!sendCtx?.providerAvailable) {
       notifyDirectAnnotationAttached();
@@ -1797,6 +1839,22 @@ export function useComposerSend(input: ComposerSendInput) {
         }
       }
       const startResult = await startPromise;
+      const routingChoice = smartRoute?.plan.selected;
+      if (smartRoute && routingChoice) {
+        useSmartRouterStore.getState().record({
+          id: messageIdForSend,
+          environmentId,
+          threadId: threadIdForSend,
+          at: messageCreatedAt,
+          mode: smartRoute.plan.mode,
+          task: smartRoute.plan.task,
+          model: routingChoice.candidate.modelName,
+          provider: routingChoice.candidate.providerName,
+          score: routingChoice.score,
+          skippedProviders: smartRoute.plan.skippedProviders,
+          status: startResult._tag === "Failure" ? "failed" : "accepted",
+        });
+      }
       if (startResult._tag === "Failure") {
         failure = startResult;
       } else {
