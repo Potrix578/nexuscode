@@ -21,35 +21,19 @@ import { InlineButton } from "../ui/button";
 import { ComposerPendingApprovalActions } from "./ComposerPendingApprovalActions";
 import { PushHooksApprovalDetails } from "./PushHooksApprovalDetails";
 
-function ChildApproval({
-  entry,
-  onOpenThread,
-}: {
-  entry: ChildThreadApproval;
-  onOpenThread: (threadId: ThreadId, environmentId?: EnvironmentId) => void;
-}) {
-  const canRespond = useEnvironmentScope(entry.thread.environmentId, AuthOrchestrationOperateScope);
+/** What a thread asks to do, with the buttons that answer it. */
+export function ThreadApprovalRequest({
+  thread,
+  approval,
+}: Pick<ChildThreadApproval, "thread" | "approval">) {
+  const canRespond = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
   const respond = useAtomCommand(threadEnvironment.respondToApproval, { reportFailure: false });
   const gt = useGT();
   const messages = useMessages();
   const [responding, setResponding] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { approval } = entry;
-  const childLink = (
-    <InlineButton onClick={() => onOpenThread(entry.thread.threadId, entry.thread.environmentId)}>
-      {entry.title}
-    </InlineButton>
-  );
   return (
-    <section
-      aria-label={gt`Approval from ${{ title: entry.title }}`}
-      className="rounded-lg border border-border bg-background p-3 text-xs"
-    >
-      <p className="mb-2 font-medium">
-        <T>
-          Approval needed from <Var>{childLink}</Var>
-        </T>
-      </p>
+    <>
       {approval.pushHooks ? (
         <>
           <p className="mb-1">{messages(PUSH_HOOKS_APPROVAL_QUESTION)}</p>
@@ -72,7 +56,7 @@ function ChildApproval({
       ) : null}
       <div className="mt-2 flex flex-wrap gap-2">
         <ComposerPendingApprovalActions
-          environmentId={entry.thread.environmentId}
+          environmentId={thread.environmentId}
           requestId={approval.requestId}
           isResponding={responding}
           canRespond={approval.responseCapability === "live"}
@@ -83,8 +67,8 @@ function ChildApproval({
             setResponding(true);
             setError(null);
             const result = await respond({
-              environmentId: entry.thread.environmentId,
-              input: { threadId: entry.thread.threadId, requestId, decision },
+              environmentId: thread.environmentId,
+              input: { threadId: thread.threadId, requestId, decision },
             });
             if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
               const failure = squashAtomCommandFailure(result);
@@ -104,6 +88,34 @@ function ChildApproval({
           {error}
         </p>
       ) : null}
+    </>
+  );
+}
+
+function ChildApproval({
+  entry,
+  onOpenThread,
+}: {
+  entry: ChildThreadApproval;
+  onOpenThread: (threadId: ThreadId, environmentId?: EnvironmentId) => void;
+}) {
+  const gt = useGT();
+  const childLink = (
+    <InlineButton onClick={() => onOpenThread(entry.thread.threadId, entry.thread.environmentId)}>
+      {entry.title}
+    </InlineButton>
+  );
+  return (
+    <section
+      aria-label={gt`Approval from ${{ title: entry.title }}`}
+      className="rounded-lg border border-border bg-background p-3 text-xs"
+    >
+      <p className="mb-2 font-medium">
+        <T>
+          Approval needed from <Var>{childLink}</Var>
+        </T>
+      </p>
+      <ThreadApprovalRequest thread={entry.thread} approval={entry.approval} />
     </section>
   );
 }

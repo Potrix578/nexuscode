@@ -25,7 +25,7 @@
       }
     }
 
-    > [data-slot="sidebar-inset"]:not(:has(> [data-workbench])) {
+    > [data-slot="sidebar-inset"]:not(:has(> :is([data-workbench], [data-agents-board]))) {
       height: calc(100dvh - 2 * var(--workspace-frame-inset));
       margin: var(--workspace-frame-inset);
       margin-inline-start: 0;
@@ -35,7 +35,7 @@
     }
 
     > [data-slot="sidebar"][data-state="collapsed"]
-      ~ [data-slot="sidebar-inset"]:not(:has(> [data-workbench])) {
+      ~ [data-slot="sidebar-inset"]:not(:has(> :is([data-workbench], [data-agents-board]))) {
       margin-inline-start: var(--workspace-frame-inset);
     }
   }
@@ -44,7 +44,7 @@
   html.electron [data-slot="sidebar-wrapper"]:has(> [data-slot="sidebar"][data-side="left"]) {
     --workspace-frame-inset: 0px;
 
-    > [data-slot="sidebar-inset"]:not(:has(> [data-workbench])) {
+    > [data-slot="sidebar-inset"]:not(:has(> :is([data-workbench], [data-agents-board]))) {
       border-width: 0;
       border-inline-start-width: 1px;
       border-start-end-radius: 0;
@@ -52,7 +52,7 @@
     }
 
     > [data-slot="sidebar"][data-state="collapsed"]
-      ~ [data-slot="sidebar-inset"]:not(:has(> [data-workbench])) {
+      ~ [data-slot="sidebar-inset"]:not(:has(> :is([data-workbench], [data-agents-board]))) {
       border-inline-start-width: 0;
       border-radius: 0;
     }
@@ -67,7 +67,6 @@
     --card-gap-end: calc(var(--card-gap) - var(--desktop-window-right-resize-inset));
     --card-surface: var(--background);
     background-color: var(--sidebar);
-    background-image: none;
 
     > [data-workbench],
     > [data-workbench] > [data-chat-column] > [data-chat-header] {
@@ -122,6 +121,21 @@
       &[data-preview-panel-maximized="true"] {
         padding-inline-start: var(--card-gap-start);
       }
+    }
+  }
+
+  /* The agents board puts its cards on the same canvas. */
+  html:root [data-slot="sidebar-inset"]:has(> [data-agents-board]) {
+    background-color: var(--sidebar);
+
+    > [data-agents-board],
+    [data-workspace-page-header] {
+      border-color: transparent;
+      background-color: transparent;
+    }
+
+    [data-workspace-page-header] {
+      margin-block-start: var(--workspace-frame-inset, 0px);
     }
   }
 
@@ -447,7 +461,8 @@ html:root {
 
 /* Opening a thread or a new session settles in once. Nothing here repeats. */
 @media (min-width: 40rem) and (prefers-reduced-motion: no-preference) {
-  html:root [data-workbench] {
+  html:root :is([data-workbench], [data-agents-board]) {
+    li[data-agent-card],
     [data-draft-hero] > *,
     [data-assistant-citation-viewport] {
       animation: workbench-settle 220ms cubic-bezier(0.2, 0, 0, 1);

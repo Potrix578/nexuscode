@@ -14,6 +14,7 @@ import { Button } from "../ui/button";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { textDirection } from "~/textDirection";
+import { SidebarAgentsLink } from "./SidebarAgentsLink";
 import {
   activeSearchResultIndex,
   searchResultElementId,
@@ -99,6 +100,8 @@ export function SidebarThreadHeader({
           </span>
         ) : null}
       </SharedTooltipTrigger>
+
+      <SidebarAgentsLink />
 
       <div className="flex items-center gap-1">
         <div

@@ -93,6 +93,7 @@ import {
   TextSearchIcon,
   UserPlusIcon,
   WorkflowIcon,
+  SquareKanbanIcon,
 } from "lucide-react";
 import { openThreadFind } from "./chat/threadFindStore";
 import { preloadThreadPullRequestsPanel } from "./chat/rightPanelSurfacePreload";
@@ -198,7 +199,10 @@ import {
   selectActiveRightPanel,
   useRightPanelStore,
 } from "../rightPanelStore";
-import { getLatestThreadForProject, sortThreads } from "@nexuscode/client-runtime/state/thread-sort";
+import {
+  getLatestThreadForProject,
+  sortThreads,
+} from "@nexuscode/client-runtime/state/thread-sort";
 import { effectiveSnoozed } from "@nexuscode/client-runtime/state/thread-settled";
 import {
   cn,
@@ -497,7 +501,9 @@ function OpenCommandPaletteDialog(props: {
   }
   const clientSettings = useClientSettings(selectCommandPaletteClientSettings);
   const boringSidebarEnabled = useClientSettings((settings) =>
-    isWindowsDesktop ? (settings.windowsProjectSidebarEnabled ?? true) : settings.boringSidebarEnabled,
+    isWindowsDesktop
+      ? (settings.windowsProjectSidebarEnabled ?? true)
+      : settings.boringSidebarEnabled,
   );
   const moveWorkspace = useAtomCommand(projectEnvironment.moveThreadWorkspace, {
     reportFailure: false,
@@ -1975,6 +1981,17 @@ function OpenCommandPaletteDialog(props: {
           ? { windowsProjectSidebarEnabled: !boringSidebarEnabled }
           : { boringSidebarEnabled: !boringSidebarEnabled },
       ),
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:agents",
+    searchTerms: ["agents", "board", "approvals", "working", "review", "needs you"],
+    title: gt`Open agents`,
+    icon: <SquareKanbanIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/agents" });
+    },
   });
 
   if (environments.some((environment) => environment.serverConfig !== null)) {
